@@ -31,6 +31,27 @@ input{width:100%;margin:16px 0 8px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days i{aspect-ratio:1;background:var(--line);border-radius:4px}
 .pop{position:fixed;top:-30px;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pop{display:none}}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap}.shape{width:100%;height:220px;fill:var(--sea)}
+
+body{background:radial-gradient(900px 500px at 50% -100px,color-mix(in srgb,var(--sea) 28%,transparent),transparent),var(--bg);min-height:100vh}
+.card{border-radius:22px;box-shadow:0 8px 28px #0000001a}
+button{border-radius:999px;transition:transform .12s,border-color .12s}button:active{transform:scale(.96)}
+input{border-radius:14px}h2{margin-top:20px}
+.grid button{border-radius:16px;text-align:left}
+.go{box-shadow:0 4px 0 #a8761a}
+#statsb,#boardb,#mute{display:none}
+.head{display:flex;justify-content:space-between;align-items:center}.head h1{font-size:2rem}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;font-size:1.5rem;padding:4px 12px}
+.menu div{position:absolute;right:0;z-index:20;display:grid;gap:6px;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 12px 30px #0004}
+.tabs{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin:8px 0;scrollbar-width:none}.tabs button{border:0;padding:8px 13px}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:14px}.fold summary{cursor:pointer;font-weight:600}.fold .row,.fold .card{margin-top:10px}.fold>.mute{margin-bottom:0}
+.avs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.avs button{font-size:1.5rem;padding:6px 10px}.avs .on{background:var(--brass)}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.seat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px;text-align:center;overflow-wrap:anywhere}
+.seat b{display:block}.seat .av{font-size:2.4rem}.seat.turn{border-color:var(--brass);box-shadow:0 0 0 4px color-mix(in srgb,var(--brass) 35%,transparent)}.seat.out{opacity:.4;filter:grayscale(1)}
+#time{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}#time i{display:block;height:100%;background:var(--brass);transition:width .5s linear}
+#typing{min-height:2.6em;text-align:center;font:600 1.6rem Fraunces,Georgia,serif;border:2px dashed var(--line);border-radius:16px;padding:6px;overflow-wrap:anywhere}
+.used{display:flex;flex-wrap:wrap;gap:6px}.used span{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.85rem}
+.float{position:fixed;bottom:40px;font-size:42px;pointer-events:none;animation:up 2s ease-out forwards}@keyframes up{to{transform:translateY(-60vh);opacity:0}}
 </style></head><body><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
@@ -123,7 +144,7 @@ const PROMPTS=[
  ['A country the equator passes through',inSet("EC CO BR ST GA CG CD UG KE SO MV ID KI")]];
 function deepHome(){
  const d=S.deep?.date===iso()?S.deep:null;
- app.innerHTML=`<h1>Geography Atlas</h1>${tabs()}<div class="card"><h2 style="margin:0">Daily deep dive</h2><p>Seven prompts, 25 seconds each. The less obvious your answer, the more you score. ${lvl(xpOf('deep'))>0?`Level ${lvl(xpOf('deep'))}, ${xpOf('deep')} XP.`:''}</p>
+ app.innerHTML=`${head()}${tabs()}<div class="card"><h2 style="margin:0">Daily deep dive</h2><p>Seven prompts, 25 seconds each. The less obvious your answer, the more you score. ${lvl(xpOf('deep'))>0?`Level ${lvl(xpOf('deep'))}, ${xpOf('deep')} XP.`:''}</p>
  ${d?d.rows.map(r=>`<div class="split"><span>${esc(r[0])}: <b>${esc(r[1]||'no answer')}</b></span><span>${r[2]}</span></div>`).join('')+`<p class="big">${d.total} points</p><button id="copy">Copy my score</button><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea>`:'<button class="go" id="dive">Start today’s dive</button>'}</div>`;
  wireTabs();
  if(d)$('copy').onclick=()=>{const b=$('shared');b.value=`Deep dive ${d.date}: ${d.total}/700 ${d.rows.map(r=>r[2]>=85?'🟪':r[2]>=60?'🟦':r[2]?'🟨':'⬛').join('')}`;b.hidden=false;b.select();navigator.clipboard?.writeText(b.value).catch(()=>{})};
@@ -144,6 +165,23 @@ function dive(){
  S.deep={date,rows:[],total:0};save();ask();
 }
 
+// layout: header menu, folding sections, theme
+const AVATARS=['🦊','🐼','🐸','🦁','🐙','🦉','🐧','🐨','🦄','🐯','🐢','🦈'];
+const theme=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme};
+const head=()=>`<div class="head"><h1>Geography Atlas</h1><details class="menu"><summary aria-label="Menu">☰</summary><div><button data-menu="stats">📊 Stats</button><button data-menu="board">🏆 Account and leaderboard</button><button data-menu="sound">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button><button data-menu="theme">🌓 Light or dark</button></div></details></div>`;
+app.addEventListener('click',e=>{const m=e.target.closest('[data-menu]')?.dataset.menu;if(!m)return;
+ if(m==='stats')return statsPage();if(m==='board')return board();
+ if(m==='sound')S.mute=!S.mute;
+ if(m==='theme')S.theme=getComputedStyle(document.documentElement).colorScheme==='dark'?'light':'dark';
+ save();theme();home()});
+const open_={};
+function tidy(){
+ [...app.querySelectorAll(':scope>h2')].forEach(t=>{const title=t.textContent,name=title==='How?'?'⚙️ Quiz options':title==='Badges'?'🏅 Badges':title.startsWith('Trickiest')?'🧠 '+title:null;if(!name)return;
+  const d=document.createElement('details');d.className='fold';d.open=!!open_[name[0]];d.ontoggle=()=>open_[name[0]]=d.open;d.innerHTML=`<summary>${esc(name)}</summary>`;
+  let n=t.nextElementSibling;while(n&&n.tagName!=='H2'&&n.id!=='start'&&!n.querySelector('#reset')){const next=n.nextElementSibling;d.append(n);n=next}t.replaceWith(d)});
+}
+function react(emoji){if(!AVATARS.concat('👏','😂','😱','🔥').includes(emoji))return;const e=document.createElement('span');e.className='float';e.textContent=emoji;e.style.left=10+Math.random()*75+'vw';document.body.append(e);setTimeout(()=>e.remove(),2000)}
+
 // party mode: the host's browser runs the game, Supabase Realtime relays it
 let P=null;
 const myId=(()=>{try{let v=sessionStorage.getItem('party-id');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('party-id',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
@@ -151,13 +189,15 @@ function leave(){if(!P)return;clearInterval(P.tick);sb.removeChannel(P.ch);P=nul
 function partyHome(msg=''){
  leave();const inv=new URLSearchParams(location.search).get('room')||'';
  const field=(id,label,v,min,max)=>`<label class="split">${label}<input id="${id}" type="number" value="${v}" min="${min}" max="${max}" style="width:90px;margin:4px 0"></label>`;
- app.innerHTML=`<h1>Geography Atlas</h1>${tabs()}<div class="card"><h2 style="margin:0">Party</h2><p>Take turns naming things. Miss the timer and you lose a heart.</p><p role="status"><b>${esc(msg)}</b></p>
+ app.innerHTML=`${head()}${tabs()}<div class="card"><h2 style="margin:0">Party</h2><p>Take turns naming things. Miss the timer and you lose a heart.</p><p role="status"><b>${esc(msg)}</b></p>
  <input id="pname" maxlength="16" placeholder="Your name" aria-label="Your name" value="${esc(S.name||'')}">
+ <p class="mute">Pick your avatar</p><div class="avs">${AVATARS.map(a=>`<button data-av="${a}" class="${(S.avatar||AVATARS[0])===a?'on':''}">${a}</button>`).join('')}</div>
  <input id="pcode" maxlength="4" placeholder="Room code" aria-label="Room code" value="${esc(inv)}"><button class="go" id="pjoin">Join room</button></div>
  <div class="card"><h2 style="margin:0">Host a room</h2>${field('hearts','Starting hearts',3,1,10)}${field('max','Most hearts allowed',5,1,15)}${field('need','XP for a new heart (0 = off)',200,0,2000)}${field('secs','Seconds per turn',20,5,120)}<button class="go" id="phost">Create room</button></div>`;
  wireTabs();
  const num=id=>{const e=$(id);return Math.min(+e.max,Math.max(+e.min,Math.round(+e.value||0)))};
- const name=()=>$('pname').value.trim()||'Player';
+ const name=()=>{const n=$('pname').value.trim()||'Player';return n};
+ app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{S.avatar=b.dataset.av;save();app.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x===b))});
  $('phost').onclick=()=>{const hearts=num('hearts'),code=[...Array(4)].map(()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('');
   enter(code,name(),{phase:'lobby',cfg:{hearts,max:Math.max(hearts,num('max')),need:num('need'),secs:num('secs')},players:[],turn:0,cur:0,cat:-1,used:[],msg:'',left:0})};
  $('pjoin').onclick=()=>{const c=$('pcode').value.trim().toUpperCase();if(c.length===4)enter(c,name())};
@@ -169,18 +209,20 @@ function enter(code,name,state){
  me.ch=sb.channel('party-'+code,{config:{broadcast:{self:false}}});
  const send=(event,payload)=>me.ch.send({type:'broadcast',event,payload});me.send=send;
  me.ch.on('broadcast',{event:'state'},({payload})=>{if(P!==me||me.host)return;me.s=payload;me.seen=Date.now();draw()})
-  .on('broadcast',{event:'join'},({payload})=>{if(P===me&&me.host)addPlayer(payload.id,payload.name)})
+  .on('broadcast',{event:'join'},({payload})=>{if(P===me&&me.host)addPlayer(payload.id,payload.name,payload.av)})
   .on('broadcast',{event:'answer'},({payload})=>{if(P===me&&me.host)answer(payload.id,payload.turn,payload.text)})
-  .subscribe(status=>{if(P!==me||status!=='SUBSCRIBED'||me.ready)return;me.ready=true;if(me.host)addPlayer(myId,name);else send('join',{id:myId,name})});
+  .on('broadcast',{event:'typing'},({payload})=>{if(P===me&&payload.turn===me.s?.turn&&payload.id===me.s.players[me.s.cur]?.id&&$('typing'))$('typing').textContent=String(payload.text).slice(0,60)})
+  .on('broadcast',{event:'react'},({payload})=>{if(P===me)react(payload.emoji)})
+  .subscribe(status=>{if(P!==me||status!=='SUBSCRIBED'||me.ready)return;me.ready=true;if(me.host)addPlayer(myId,name,S.avatar);else send('join',{id:myId,name,av:S.avatar})});
  me.tick=setInterval(()=>{
   const s=me.s;
   if(me.host){if(s.phase==='play'){s.left=Math.max(0,Math.ceil((me.end-Date.now())/1000));if(Date.now()>=me.end)miss()}if(Date.now()-me.sent>900)sync_();draw()}
-  else{if(Date.now()-me.seen>(s?12000:8000))return partyHome(s?'Lost contact with the host.':'No room found with that code.');if(me.ready&&!s?.players.some(p=>p.id===myId)&&(!s||s.phase==='lobby'))send('join',{id:myId,name})}
+  else{if(Date.now()-me.seen>(s?12000:8000))return partyHome(s?'Lost contact with the host.':'No room found with that code.');if(me.ready&&!s?.players.some(p=>p.id===myId)&&(!s||s.phase==='lobby'))send('join',{id:myId,name,av:S.avatar})}
  },500);
  app.innerHTML='<div class="card">Connecting…</div>';
 }
 function sync_(){if(!P?.host||!P.ready)return;P.sent=Date.now();P.send('state',P.s)}
-function addPlayer(id,name){const s=P.s;if(s.phase!=='lobby'||s.players.length>=12||s.players.some(p=>p.id===id))return;s.players.push({id:String(id),name:String(name).slice(0,16),hearts:s.cfg.hearts,xp:0,bank:0});sync_();draw()}
+function addPlayer(id,name,av){const s=P.s;if(s.phase!=='lobby'||s.players.length>=12||s.players.some(p=>p.id===id))return;s.players.push({av:AVATARS.includes(av)?av:AVATARS[0],id:String(id),name:String(name).slice(0,16),hearts:s.cfg.hearts,xp:0,bank:0});sync_();draw()}
 function newCat(){const s=P.s;let c;do{c=Math.random()*PROMPTS.length|0}while(c===s.cat);s.cat=c;s.q=PROMPTS[c][0];s.used=[]}
 function nextTurn(){const s=P.s,n=s.players.length;do{s.cur=(s.cur+1)%n}while(s.players[s.cur].hearts<=0);s.turn++;P.end=Date.now()+s.cfg.secs*1000;s.left=s.cfg.secs;sync_();draw()}
 function begin(){const s=P.s;s.phase='play';s.players.forEach(p=>{p.hearts=s.cfg.hearts;p.xp=p.bank=0});s.game=Date.now();s.cur=-1;s.msg='';newCat();nextTurn()}
@@ -199,18 +241,21 @@ function draw(){
  const s=P?.s;if(!s)return;
  const cur=s.players[s.cur],mine=s.phase==='play'&&cur?.id===myId,sig=[s.phase,s.turn,s.players.map(p=>p.id+p.hearts).join()].join('|');
  if(sig!==P.sig){P.sig=sig;
-  const list=s.players.map((p,i)=>`<div class="split"><span>${s.phase==='play'&&i===s.cur?'▶ ':''}${esc(p.name)}${p.id===myId?' (you)':''}</span><span>${p.hearts>0?'❤'.repeat(p.hearts):'out'} ${+p.xp} XP</span></div>`).join('');
-  const body=s.phase==='lobby'?`<p>Room code</p><div class="big">${esc(P.code)}</div><button id="copy">Copy invite link</button><p class="mute">${+s.cfg.hearts} hearts, ${+s.cfg.secs}s per turn, ${s.cfg.need?`new heart every ${+s.cfg.need} XP`:'no extra hearts'}</p>${P.host?`<button class="go" id="begin" ${s.players.length<2?'disabled':''}>Start game</button>`:'<p>Waiting for the host to start…</p>'}`
-   :s.phase==='over'?`<div class="big">${esc(s.winner)} wins!</div>${P.host?'<button class="go" id="begin">Play again</button>':''}`
-   :`<p class="mute">${mine?'Your turn':esc(cur.name)+'’s turn'}, <b id="clock"></b></p><div class="big">${esc(s.q)}</div>${mine?'<input id="in" autocomplete="off" aria-label="Your answer"><button id="ok">Answer</button>':''}`;
-  app.innerHTML=`<button id="quit">Leave</button><div class="card">${body}<p id="msg" role="status"></p></div><div class="card">${list||'Joining…'}</div>`;
+  const ranked=s.phase==='over'?[...s.players].sort((x,y)=>y.hearts-x.hearts||y.xp-x.xp):s.players;
+  const list=ranked.map((p,i)=>`<div class="seat ${s.phase==='play'&&i===s.cur?'turn':''} ${p.hearts>0?'':'out'}"><div class="av">${AVATARS.includes(p.av)?p.av:'🌍'}</div><b>${s.phase==='over'?i+1+'. ':''}${esc(p.name)}${p.id===myId?' (you)':''}</b><div>${p.hearts>0?'❤️'.repeat(p.hearts):'💀 out'}</div><small class="mute">${+p.xp} XP</small></div>`).join('');
+  const body=s.phase==='lobby'?`<p class="mute">Room code</p><div class="big" style="font-size:3.5rem;letter-spacing:.15em">${esc(P.code)}</div><button id="copy">Copy invite link</button><p class="mute">${+s.cfg.hearts} hearts, ${+s.cfg.secs}s per turn, ${s.cfg.need?`new heart every ${+s.cfg.need} XP`:'no extra hearts'}</p>${P.host?`<button class="go" id="begin" ${s.players.length<2?'disabled':''}>Start game</button>`:'<p>Waiting for the host to start…</p>'}`
+   :s.phase==='over'?`<div class="big">👑 ${esc(s.winner)} wins!</div>${P.host?'<button class="go" id="begin">Play again</button>':''}`
+   :`<p class="mute">${mine?'<b>Your turn!</b>':esc(cur.name)+'’s turn'} <b id="clock" style="float:right"></b></p><div id="time"><i></i></div><div class="big">${esc(s.q)}</div>${mine?'<input id="in" autocomplete="off" aria-label="Your answer" placeholder="Everyone can see you type"><button class="go" id="ok">Answer</button>':'<div id="typing" aria-label="What they are typing"></div>'}<p class="mute">Already said</p><div class="used">${s.used.map(w=>`<span>${esc(w)}</span>`).join('')||'<span>nothing yet</span>'}</div>`;
+  app.innerHTML=`<button id="quit">← Leave</button><div class="card">${body}<p id="msg" role="status"></p></div><div class="seats">${list||'Joining…'}</div><div class="row" style="justify-content:center;margin-top:14px">${['👏','😂','😱','🔥'].map(e=>`<button data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div>`;
+  app.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{if(Date.now()-(P.reacted||0)<800)return;P.reacted=Date.now();react(b.dataset.react);P.send('react',{emoji:b.dataset.react})});
+  if(mine)beep([520,780]);
   $('quit').onclick=()=>{history.replaceState(null,'',location.pathname);partyHome()};
   if($('copy'))$('copy').onclick=e=>{navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${P.code}`);e.target.textContent='Copied'};
   if($('begin'))$('begin').onclick=begin;
-  if($('in')){const i=$('in'),go=()=>{const text=i.value.trim();if(!text)return;i.value='';P.host?answer(myId,P.s.turn,text):P.send('answer',{id:myId,turn:P.s.turn,text})};i.focus();$('ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  if($('in')){const i=$('in'),go=()=>{const text=i.value.trim();if(!text)return;i.value='';P.host?answer(myId,P.s.turn,text):P.send('answer',{id:myId,turn:P.s.turn,text})};i.oninput=()=>{clearTimeout(P.typer);const me=P;me.typer=setTimeout(()=>{if(P===me)me.send('typing',{id:myId,turn:me.s.turn,text:i.value})},120)};i.focus();$('ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
   if(s.phase==='over'&&P.paid!==s.game){P.paid=s.game;const x=Math.round((s.players.find(p=>p.id===myId)?.xp||0)/5);S.xp+=x;S.xpBy={...S.xpBy,party:xpOf('party')+x};save();party()}
  }
- if($('clock'))$('clock').textContent=+s.left+'s';
+ if($('clock')){$('clock').textContent=+s.left+'s';$('time').firstChild.style.width=100*s.left/s.cfg.secs+'%'}
  $('msg').textContent=s.msg;
 }
 function home(){
@@ -221,7 +266,7 @@ function home(){
  const chip=(k,v,label)=>`<button class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}" data-k="${k}" data-v='${JSON.stringify(v)}'>${label}</button>`;
  const badges=[['First steps',S.xp>0],['10 in a row',S.best>=10],['25 in a row',S.best>=25],['Week streak',S.days>=7],['50 mastered',done>=50],...Object.keys(RAW).map(r=>[r+' conquered',pool(r).every(mastered)]),['Whole world',done===ALL.length]];
  const nothing=S.weak==='due'?!due.length:S.weak&&!weak.length,dd=S.daily?.date===iso();
- app.innerHTML=`<h1>Geography Atlas</h1>${tabs()}
+ app.innerHTML=`${head()}${tabs()}
  <div class="card"><div class="split"><span class="big">Level ${l}</span><span class="mute">${S.xp} XP</span></div>
  <p>${TABS[S.tab||'cap']}: level ${lvl(xpOf(S.tab||'cap'))}, ${xpOf(S.tab||'cap')} XP</p>
  <div class="bar"><i style="width:${(S.xp-floor(l))/(floor(l+1)-floor(l))*100}%"></i></div>
@@ -236,7 +281,7 @@ function home(){
  ${weak.length?`<h2>Trickiest in ${S.region}</h2><div class="card">${weak.sort((a,b)=>st(b).d-st(a).d).slice(0,8).map(q=>`<div class="split"><span>${q.c}</span><span class="mute">${q.a[0]}</span></div>`).join('')}</div>`:''}
  <h2>Badges</h2><div class="row">${badges.map(([n,y])=>`<button disabled class="${y?'on':''}" style="${y?'':'opacity:.45'}">${y?'★':'☆'} ${n}</button>`).join('')}</div>
  <p><button id="reset">Reset progress</button></p>`;
- wireTabs();const t=S.tab||'cap';
+ tidy();wireTabs();const t=S.tab||'cap';
  if(t!=='cap')app.querySelectorAll(`[data-k=reverse],[data-k=flag],[data-v='"mapname"'],[data-v='"mapclick"']${t==='map'?',[data-k=mode]':''}`).forEach(b=>b.remove());
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=JSON.parse(b.dataset.v);save();home()});
  $('start').onclick=()=>start();$('statsb').onclick=statsPage;$('boardb').onclick=board;$('daily').onclick=()=>dd?share():start(true);$('mute').onclick=()=>{S.mute=!S.mute;save();home()};
@@ -307,5 +352,5 @@ function finish(){
 }
 addEventListener('keydown',e=>{if(G&&!G.locked&&G.mode!=='type'){const b=app.querySelectorAll('#opts button')[e.key-1];if(b)b.click()}});
 if(new URLSearchParams(location.search).get('room'))S.tab='party';
-home();connect();
+theme();home();connect();
 </script></body></html>
