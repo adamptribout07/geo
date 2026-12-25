@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geography Atlas</title>
+<meta name="claude:search" content="A geography game covering capitals, flags, country outlines, map finding and a daily rare-answer challenge. Pick a region, answer by choosing or typing, earn XP and levels, and drill the capitals you find hardest.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f0f2;--card:#fff;--ink:#102a3a;--mute:#56707e;--line:#c5d6dc;--sea:#0b5c73;--brass:#e3a72f;--ok:#1f8a5b;--no:#cf4b3f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1d28;--card:#122c3a;--ink:#e6f1f4;--mute:#91acb8;--line:#264655;--sea:#4fb3c9}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1d28;--card:#122c3a;--ink:#e6f1f4;--mute:#91acb8;--line:#264655;--sea:#4fb3c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,transparent 0 47px,color-mix(in srgb,var(--line) 45%,transparent) 47px 48px);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 8px}
+h1{font-size:2.3rem}h2{font-size:1.3rem;margin-top:28px}
+.big{font-size:2.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:12px}
+button,input{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:11px 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--sea)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.on{background:var(--ink);color:var(--bg)}
+.go{background:var(--brass);border-color:var(--brass);color:#102a3a;width:100%;margin-top:18px;font-size:1.1rem}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:16px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sea);transition:width .4s}
+.mute{color:var(--mute)}.split{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ok{background:var(--ok)!important;color:#fff}.no{background:var(--no)!important;color:#fff}
+input{width:100%;margin:16px 0 8px}
+.flag{font:5rem/1.2 "Noto Color Emoji",sans-serif}#map{height:300px;margin-top:12px;touch-action:none}
+.jvm-zoom-btn{position:absolute;left:0;top:0;width:34px;height:34px;padding:0}.jvm-zoom-btn.jvm-zoomout{top:40px}#map.jvm-container{position:relative;overflow:hidden}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days i{aspect-ratio:1;background:var(--line);border-radius:4px}
+.pop{position:fixed;top:-30px;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pop{display:none}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap}.shape{width:100%;height:220px;fill:var(--sea)}
+</style></head><body><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const RAW={
+Europe:"Albania|Tirana;Andorra|Andorra la Vella;Austria|Vienna;Belarus|Minsk;Belgium|Brussels;Bosnia and Herzegovina|Sarajevo;Bulgaria|Sofia;Croatia|Zagreb;Czechia|Prague;Denmark|Copenhagen;Estonia|Tallinn;Finland|Helsinki;France|Paris;Germany|Berlin;Greece|Athens;Hungary|Budapest;Iceland|Reykjavík;Ireland|Dublin;Italy|Rome;Latvia|Riga;Liechtenstein|Vaduz;Lithuania|Vilnius;Luxembourg|Luxembourg;Malta|Valletta;Moldova|Chișinău;Monaco|Monaco;Montenegro|Podgorica;Netherlands|Amsterdam;North Macedonia|Skopje;Norway|Oslo;Poland|Warsaw;Portugal|Lisbon;Romania|Bucharest;Russia|Moscow;San Marino|San Marino;Serbia|Belgrade;Slovakia|Bratislava;Slovenia|Ljubljana;Spain|Madrid;Sweden|Stockholm;Switzerland|Bern;Ukraine|Kyiv/Kiev;United Kingdom|London;Vatican City|Vatican City",
+Asia:"Afghanistan|Kabul;Armenia|Yerevan;Azerbaijan|Baku;Bahrain|Manama;Bangladesh|Dhaka;Bhutan|Thimphu;Brunei|Bandar Seri Begawan;Cambodia|Phnom Penh;China|Beijing;Cyprus|Nicosia;Georgia|Tbilisi;India|New Delhi;Indonesia|Jakarta;Iran|Tehran;Iraq|Baghdad;Israel|Jerusalem;Japan|Tokyo;Jordan|Amman;Kazakhstan|Astana;Kuwait|Kuwait City;Kyrgyzstan|Bishkek;Laos|Vientiane;Lebanon|Beirut;Malaysia|Kuala Lumpur/Putrajaya;Maldives|Malé;Mongolia|Ulaanbaatar;Myanmar|Naypyidaw;Nepal|Kathmandu;North Korea|Pyongyang;Oman|Muscat;Pakistan|Islamabad;Palestine|East Jerusalem/Ramallah;Philippines|Manila;Qatar|Doha;Saudi Arabia|Riyadh;Singapore|Singapore;South Korea|Seoul;Sri Lanka|Sri Jayawardenepura Kotte/Colombo/Kotte;Syria|Damascus;Tajikistan|Dushanbe;Thailand|Bangkok;Timor-Leste|Dili;Turkey|Ankara;Turkmenistan|Ashgabat;United Arab Emirates|Abu Dhabi;Uzbekistan|Tashkent;Vietnam|Hanoi;Yemen|Sana'a",
+Africa:"Algeria|Algiers;Angola|Luanda;Benin|Porto-Novo;Botswana|Gaborone;Burkina Faso|Ouagadougou;Burundi|Gitega;Cabo Verde|Praia;Cameroon|Yaoundé;Central African Republic|Bangui;Chad|N'Djamena;Comoros|Moroni;DR Congo|Kinshasa;Republic of the Congo|Brazzaville;Djibouti|Djibouti;Egypt|Cairo;Equatorial Guinea|Ciudad de la Paz/Malabo;Eritrea|Asmara;Eswatini|Mbabane/Lobamba;Ethiopia|Addis Ababa;Gabon|Libreville;Gambia|Banjul;Ghana|Accra;Guinea|Conakry;Guinea-Bissau|Bissau;Ivory Coast|Yamoussoukro;Kenya|Nairobi;Lesotho|Maseru;Liberia|Monrovia;Libya|Tripoli;Madagascar|Antananarivo;Malawi|Lilongwe;Mali|Bamako;Mauritania|Nouakchott;Mauritius|Port Louis;Morocco|Rabat;Mozambique|Maputo;Namibia|Windhoek;Niger|Niamey;Nigeria|Abuja;Rwanda|Kigali;São Tomé and Príncipe|São Tomé;Senegal|Dakar;Seychelles|Victoria;Sierra Leone|Freetown;Somalia|Mogadishu;South Africa|Pretoria/Cape Town/Bloemfontein;South Sudan|Juba;Sudan|Khartoum;Tanzania|Dodoma;Togo|Lomé;Tunisia|Tunis;Uganda|Kampala;Zambia|Lusaka;Zimbabwe|Harare",
+"North America":"Antigua and Barbuda|St. John's;Bahamas|Nassau;Barbados|Bridgetown;Belize|Belmopan;Canada|Ottawa;Costa Rica|San José;Cuba|Havana;Dominica|Roseau;Dominican Republic|Santo Domingo;El Salvador|San Salvador;Grenada|St. George's;Guatemala|Guatemala City;Haiti|Port-au-Prince;Honduras|Tegucigalpa;Jamaica|Kingston;Mexico|Mexico City;Nicaragua|Managua;Panama|Panama City;Saint Kitts and Nevis|Basseterre;Saint Lucia|Castries;Saint Vincent and the Grenadines|Kingstown;Trinidad and Tobago|Port of Spain;United States|Washington, D.C./Washington",
+"South America":"Argentina|Buenos Aires;Bolivia|Sucre/La Paz;Brazil|Brasília;Chile|Santiago;Colombia|Bogotá;Ecuador|Quito;Guyana|Georgetown;Paraguay|Asunción;Peru|Lima;Suriname|Paramaribo;Uruguay|Montevideo;Venezuela|Caracas",
+Oceania:"Australia|Canberra;Fiji|Suva;Kiribati|Tarawa/South Tarawa;Marshall Islands|Majuro;Micronesia|Palikir;Nauru|Yaren;New Zealand|Wellington;Palau|Ngerulmud;Papua New Guinea|Port Moresby;Samoa|Apia;Solomon Islands|Honiara;Tonga|Nuku'alofa;Tuvalu|Funafuti;Vanuatu|Port Vila"};
+const ALL=Object.entries(RAW).flatMap(([r,s])=>s.split(';').map(x=>{const[c,a]=x.split('|');return{r,c,a:a.split('/')}}));
+const KEY='capitals-atlas',$=id=>document.getElementById(id),app=$('app');
+const fresh=()=>({xp:0,best:0,days:0,last:'',stats:{},region:'Europe',mode:'choice',weak:false,reverse:false,len:10});
+let S=fresh(),saved=true;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){saved=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saved=false}push()};
+const st=q=>S.stats[key(q)]||{d:0,run:0,seen:0};
+const pool=r=>ALL.filter(q=>r==='World'||q.r===r);
+const mastered=q=>st(q).run>=3;
+const level=()=>Math.floor((1+Math.sqrt(1+S.xp/12.5))/2);
+const floor=l=>50*l*(l-1);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=o=>new Date(Date.now()-o*864e5).toDateString();
+let G=null;
+const CODES="AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE DZ AO BJ BW BF BI CV CM CF TD KM CD CG DJ EG GQ ER SZ ET GA GM GH GN GW CI KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US AR BO BR CL CO EC GY PY PE SR UY VE AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU".split(' ');
+ALL.forEach((q,i)=>q.i=CODES[i]);
+const flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt()));
+const EASY="FR DE IT ES GB IE PT GR RU JP CN IN US CA MX BR AR EG AU NZ NL BE SE NO DK PL AT KR TH CU PE KE".split(' ');
+const FACTS={FR:"Paris is divided into 20 districts called arrondissements.",JP:"Tokyo was called Edo until 1868.",AU:"Canberra was purpose-built as a compromise between Sydney and Melbourne.",CA:"Ottawa was chosen by Queen Victoria in 1857.",BR:"Brasília was built in under four years and opened in 1960.",TR:"Ankara replaced Istanbul as capital in 1923.",IS:"Reykjavík means “smoky bay”.",BO:"Sucre is the constitutional capital, La Paz the seat of government.",ZA:"South Africa splits its government across three cities.",NG:"Abuja took over from Lagos in 1991.",KZ:"Astana has been renamed several times.",MN:"Ulaanbaatar is often ranked the coldest capital.",EC:"Quito sits almost on the equator.",NZ:"Wellington is famous for its wind.",US:"Washington, D.C. is not part of any state.",VA:"Vatican City is both the country and the city.",PE:"Lima is one of the driest capitals.",TH:"Bangkok’s full ceremonial name is famously long.",EG:"Cairo comes from the Arabic for “the victorious”.",SK:"Bratislava borders two other countries.",SI:"Ljubljana’s symbol is a dragon.",CH:"Bern is often linked with bears, its emblem.",MM:"Naypyidaw became the capital in the mid-2000s.",CI:"Yamoussoukro is official, but Abidjan is the biggest city.",TZ:"Dodoma sits near the middle of the country.",PK:"Islamabad was planned and built in the 1960s.",BT:"Thimphu is known for having no traffic lights.",PW:"Ngerulmud is one of the least populated capitals.",AR:"Buenos Aires means “good airs”.",KE:"Nairobi has a national park on its edge."};
+const iso=(o=0)=>new Date(Date.now()-o*864e5).toISOString().slice(0,10);
+const isDue=q=>st(q).seen&&(st(q).due||0)<=Date.now();
+const isMap=m=>m==='mapname'||m==='mapclick';
+const onMap=q=>{const w=window.jsVectorMap?.maps?.world;return !w||!!w.paths[q.i]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+function rng(seed){let a=[...seed].reduce((h,c)=>Math.imul(h^c.charCodeAt(),16777619),2166136261);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+let audio;
+function beep(f){if(S.mute)return;try{audio=audio||new AudioContext();f.forEach((v,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.09;o.frequency.value=v;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function party(){for(let i=0;i<30;i++){const e=document.createElement('span');e.className='pop';e.textContent=['🎉','⭐','🌍'][i%3];e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*.5+'s';document.body.append(e);setTimeout(()=>e.remove(),2600)}}
+const SUPA_URL = 'https://stmkgjlcwkagmnerpvny.supabase.co';
+const SUPA_KEY = 'sb_publishable_CGPc_No2xiN4K0KnR41GYQ_2XBZfNLt';
+const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+let currentUser = null, sync = 'Saved in this browser.', timer;
+
+async function connect() {
+  const { data: { session } } = await sb.auth.getSession();
+  currentUser = session?.user || null;
+  if (currentUser) await pullCloud();
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    currentUser = session?.user || null;
+    if (currentUser) await pullCloud();
+    else sync = 'Guest mode (local only).';
+    if (!G && $('start')) home();
+  });
+}
+
+async function pullCloud() {
+  if (!currentUser) return;
+  const { data: blob } = await sb.from('progress_blobs')
+    .select('state_json').eq('user_id', currentUser.id).maybeSingle();
+  if (blob?.state_json && (blob.state_json.xp || 0) > S.xp) {
+    S = { ...fresh(), ...blob.state_json };
+    localStorage.setItem(KEY, JSON.stringify(S));
+  }
+  sync = `Synced as ${currentUser.email}`;
+  push();
+}
+
+function push() {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    if (!currentUser) return;
+    try {
+      const payload = JSON.parse(JSON.stringify(S));
+      await sb.from('progress_blobs').upsert({
+        user_id: currentUser.id,
+        state_json: payload,
+        updated_at: new Date().toISOString()
+      });
+      if (S.name) {
+        await sb.from('profiles').upsert({
+          id: currentUser.id,
+          username: S.name,
+          xp: S.xp,
+          best_streak: S.best,
+          daily_date: S.daily?.date || '',
+          daily_score: S.daily ? S.daily.marks.filter(Boolean).length : 0,
+          updated_at: new Date().toISOString()
+        });
+      }
+      sync = `Synced as ${S.name || currentUser.email}`;
+    } catch {
+      sync = 'Sync failed, saved in browser.';
+    }
+  }, 800);
+}
+try{const old=localStorage.getItem(KEY);if(old&&!localStorage.getItem(KEY+'-backup'))localStorage.setItem(KEY+'-backup',old)}catch(e){}
+const back=()=>{$('home').onclick=home};
+function statsPage(){
+ const log=S.log||{},names=Object.keys(RAW);
+ const rows=names.map(r=>{const a=pool(r).map(st),ok=a.reduce((n,s)=>n+(s.ok||0),0),n=a.reduce((n,s)=>n+(s.ok===undefined?0:s.n||0),0);return`<div class="split"><span>${r}</span><span>${n?Math.round(ok/n*100)+'%':'no data yet'}</span></div><div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div>`}).join('');
+ const mix=Object.entries(S.mix||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ app.innerHTML=`<button id="home">Back</button><h2>Accuracy by region</h2><div class="card">${rows}</div>
+ <h2>Accuracy, last 14 days</h2><div class="card" style="display:flex;gap:4px;height:130px;align-items:flex-end">${[...Array(14)].map((_,i)=>{const d=log[iso(13-i)];return`<i title="${iso(13-i)}" style="flex:1;background:var(--sea);height:${d?Math.max(3,d.ok/d.n*100):1}%"></i>`}).join('')}</div>
+ <h2>Activity, last 5 weeks</h2><div class="card days">${[...Array(35)].map((_,i)=>{const d=log[iso(34-i)];return`<i title="${iso(34-i)}: ${d?.n||0} answers" style="${d?`background:var(--brass);opacity:${Math.min(1,.35+d.n/40)}`:''}"></i>`}).join('')}</div>
+ <h2>Your mix-ups</h2><div class="card">${mix.map(([k,n])=>`<div class="split"><span>${esc(k)}</span><span>${n}×</span></div>`).join('')||'None recorded yet.'}</div>`;back();
+}
+async function board(){
+ app.innerHTML=`<button id="home">Back</button><h2>Account</h2><div class="card" id="authBox"></div><h2>Leaderboard</h2><div class="card" id="list">Loading…</div>`;back();
+ if(!currentUser){$('authBox').innerHTML=`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ chars)"><div class="row"><button id="login">Sign in</button><button id="signup">Create account</button></div><p class="mute" id="authMsg"></p>`;$('login').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('authMsg').textContent=error?error.message:'Signed in!';if(!error)board()};$('signup').onclick=async()=>{const{error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value});$('authMsg').textContent=error?error.message:'Account created! You can sign in now.'}}
+ else{$('authBox').innerHTML=`<p class="mute">Signed in as ${esc(currentUser.email)}</p><input id="nick" maxlength="20" placeholder="Leaderboard nickname" value="${esc(S.name||'')}"><div class="row"><button id="join">Save nickname</button><button id="logout">Sign out</button></div>`;$('join').onclick=()=>{S.name=$('nick').value.trim();save();setTimeout(board,900)};$('logout').onclick=async()=>{await sb.auth.signOut();board()}}
+ const{data,error}=await sb.from('profiles').select('username,xp,daily_date,daily_score').order('xp',{ascending:false}).limit(20);
+ if($('list'))$('list').innerHTML=error?'Could not load leaderboard.':(data.map((x,i)=>`<div class="split"><span>${i+1}. ${esc(x.username)}</span><span>${esc(x.xp)} XP${x.daily_date===iso()?`, today ${esc(x.daily_score)}/10`:''}</span></div>`).join('')||'No one has joined yet.')
+}
+```[cite: 1]
+function share(){const m=S.daily.marks,t=`Capitals Atlas daily ${S.daily.date}: ${m.filter(Boolean).length}/10 ${m.map(x=>x?'🟩':'🟥').join('')}`;const box=$('shared');box.value=t;box.hidden=false;box.select();navigator.clipboard?.writeText(t).catch(()=>{})}
+
+
+
+const TABS={cap:'Capitals',flag:'Flags',outline:'Outlines',map:'Map',deep:'Daily deep dive'};
+const key=q=>{const t=G?G.tab:S.tab||'cap';return t==='cap'?q.c:t+':'+q.c};
+const xpOf=t=>t==='cap'?S.xp-Object.values(S.xpBy||{}).reduce((a,b)=>a+b,0):(S.xpBy||{})[t]||0;
+const lvl=x=>Math.floor((1+Math.sqrt(1+x/12.5))/2);
+const tabs=()=>`<nav class="tabs">${Object.entries(TABS).map(([k,v])=>`<button class="${(S.tab||'cap')===k?'on':''}" data-tab="${k}">${v}</button>`).join('')}</nav>`;
+const wireTabs=()=>app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();home()});
+const ALIAS={GB:['UK','Britain','Great Britain'],US:['USA','US','America','United States of America'],AE:['UAE'],CI:['Cote d’Ivoire'],CD:['Democratic Republic of the Congo','DRC'],CG:['Congo'],CZ:['Czech Republic'],CV:['Cape Verde'],TL:['East Timor'],MM:['Burma'],SZ:['Swaziland'],VA:['Vatican'],BA:['Bosnia'],MK:['Macedonia'],TR:['Turkiye']};
+// daily deep dive: rarer answers score more
+const TIER={10:"FR DE IT ES GB US CA CN JP IN AU BR RU MX EG",30:"IE PT GR NL BE SE NO DK PL AT CH TH KR AR NZ ZA TR CU PE CL CO JM KE NG MA IS FI PK VN ID PH SA IL IR IQ UA",85:"AD LI SM MC MD ME MK BY BT BN TJ KG TM BH OM DJ ER GM GW GQ BI MW LS SZ BJ TG BF MR NE CF TD GA CG GN SL LR BZ SR GY",100:"TL KM CV ST SC KI MH FM NR PW TV VU SB TO WS KN LC VC DM GD AG"};
+const pts=c=>+(Object.keys(TIER).find(k=>TIER[k].split(' ').includes(c))||60);
+const inSet=s=>q=>s.split(' ').includes(q.i);
+const PROMPTS=[
+ ['A country in Africa',q=>q.r==='Africa'],['A country in Asia',q=>q.r==='Asia'],['A country in Europe',q=>q.r==='Europe'],['A country in Oceania',q=>q.r==='Oceania'],['A country in South America',q=>q.r==='South America'],['A country in North America or the Caribbean',q=>q.r==='North America'],
+ ...[...'BCMST'].map(l=>[`A country starting with ${l}`,q=>q.c.startsWith(l)]),
+ ['A country ending in “a”',q=>q.c.endsWith('a')],['A country ending in “land” or “lands”',q=>/lands?$/.test(q.c)],['A country with “and” as a separate word in its name',q=>/ and /.test(q.c)],
+ ...[...'ABMP'].map(l=>[`A capital city starting with ${l}`,q=>q.a[0].startsWith(l),1]),
+ ['A capital city in Africa',q=>q.r==='Africa',1],['A capital city in Europe',q=>q.r==='Europe',1],['A capital city in Asia',q=>q.r==='Asia',1],
+ ['A landlocked country',inSet("AD AT BY CH CZ HU LI LU MD MK RS SK SM VA AF AM AZ BT KG KZ LA MN NP TJ TM UZ BF BI BW CF TD ET LS MW ML NE RW SS SZ UG ZM ZW BO PY")],
+ ['A country the equator passes through',inSet("EC CO BR ST GA CG CD UG KE SO MV ID KI")]];
+function deepHome(){
+ const d=S.deep?.date===iso()?S.deep:null;
+ app.innerHTML=`<h1>Geography Atlas</h1>${tabs()}<div class="card"><h2 style="margin:0">Daily deep dive</h2><p>Seven prompts, 25 seconds each. The less obvious your answer, the more you score. ${lvl(xpOf('deep'))>0?`Level ${lvl(xpOf('deep'))}, ${xpOf('deep')} XP.`:''}</p>
+ ${d?d.rows.map(r=>`<div class="split"><span>${esc(r[0])}: <b>${esc(r[1]||'no answer')}</b></span><span>${r[2]}</span></div>`).join('')+`<p class="big">${d.total} points</p><button id="copy">Copy my score</button><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea>`:'<button class="go" id="dive">Start today’s dive</button>'}</div>`;
+ wireTabs();
+ if(d)$('copy').onclick=()=>{const b=$('shared');b.value=`Deep dive ${d.date}: ${d.total}/700 ${d.rows.map(r=>r[2]>=85?'🟪':r[2]>=60?'🟦':r[2]?'🟨':'⬛').join('')}`;b.hidden=false;b.select();navigator.clipboard?.writeText(b.value).catch(()=>{})};
+ else $('dive').onclick=dive;
+}
+function dive(){
+ const date=iso(),list=shuffle([...PROMPTS],rng('deep'+date)).slice(0,7),rows=[];let n=0;
+ const ask=()=>{
+  const [text,fit,cap]=list[n],end=Date.now()+25000,g=G={tab:'deep',mode:'type',locked:true};
+  app.innerHTML=`<div class="split"><button id="quit">Quit</button><span>${n+1} of 7, <b id="clock">25s</b></span></div><div class="card"><div class="big">${text}</div><input id="in" autocomplete="off" aria-label="Your answer"><button id="ok">Lock in</button></div>`;
+  const i=$('in');i.focus();
+  const done=()=>{if(G!==g)return;clearInterval(g.t);const v=i.value.trim(),hit=v&&ALL.filter(fit).find(q=>(cap?q.a:[q.c,...ALIAS[q.i]||[]]).some(a=>norm(a)===norm(v))),score=hit?pts(hit.i):0;rows.push([text,v,score]);beep(score?[660,880]:[220,160]);
+   if(++n<7)return ask();G=null;const total=rows.reduce((a,r)=>a+r[2],0),x=Math.round(total/5);S.xp+=x;S.xpBy={...S.xpBy,deep:xpOf('deep')+x};S.deep={date,rows,total};save();party();deepHome()};
+  $('quit').onclick=()=>{clearInterval(g.t);home()};$('ok').onclick=done;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done()}};
+  g.t=setInterval(()=>{if(G!==g)return clearInterval(g.t);const s=Math.ceil((end-Date.now())/1000);if($('clock'))$('clock').textContent=s+'s';if(s<=0)done()},200);
+ };
+ // one attempt a day: quitting still uses it up
+ S.deep={date,rows:[],total:0};save();ask();
+}
+function home(){
+ G=null;
+ if(S.tab==='deep')return deepHome();
+ const l=level(),p=pool(S.region),due=p.filter(isDue),weak=p.filter(q=>st(q).d>0),done=ALL.filter(mastered).length;
+ const chip=(k,v,label)=>`<button class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}" data-k="${k}" data-v='${JSON.stringify(v)}'>${label}</button>`;
+ const badges=[['First steps',S.xp>0],['10 in a row',S.best>=10],['25 in a row',S.best>=25],['Week streak',S.days>=7],['50 mastered',done>=50],...Object.keys(RAW).map(r=>[r+' conquered',pool(r).every(mastered)]),['Whole world',done===ALL.length]];
+ const nothing=S.weak==='due'?!due.length:S.weak&&!weak.length,dd=S.daily?.date===iso();
+ app.innerHTML=`<h1>Geography Atlas</h1>${tabs()}
+ <div class="card"><div class="split"><span class="big">Level ${l}</span><span class="mute">${S.xp} XP</span></div>
+ <p>${TABS[S.tab||'cap']}: level ${lvl(xpOf(S.tab||'cap'))}, ${xpOf(S.tab||'cap')} XP</p>
+ <div class="bar"><i style="width:${(S.xp-floor(l))/(floor(l+1)-floor(l))*100}%"></i></div>
+ <p class="mute">${S.last===day(0)||S.last===day(1)?S.days:0} day streak, best run ${S.best}, ${done} of ${ALL.length} mastered${saved?'':'. This browser is blocking saving.'}</p></div>
+ <div class="row" style="margin-top:12px"><button id="daily">${dd?`Daily done: ${S.daily.marks.filter(Boolean).length}/10, copy score`:'Daily challenge'}</button><button id="statsb">Stats</button><button id="boardb">Leaderboard</button><button id="mute">${S.mute?'Sound off':'Sound on'}</button></div><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea><p class="mute">${sync}</p><h2>Where to?</h2><p class="mute">A capital is mastered after 3 correct answers in a row.</p>
+ <div class="grid">${['World',...Object.keys(RAW)].map(r=>{const a=pool(r),m=a.filter(mastered).length;return `<button class="${S.region===r?'on':''}" aria-pressed="${S.region===r}" data-k="region" data-v='"${r}"'><span class="split"><span>${r}</span><span>${m}/${a.length}</span></span><span class="bar" style="display:block"><i style="width:${m/a.length*100}%"></i></span></button>`}).join('')}</div>
+ <h2>How?</h2><div class="row">${chip('mode','choice','Multiple choice')}${chip('mode','type','Type it (double XP)')}${chip('mode','blitz','60s blitz')}${chip('mode','survival','Survival, 3 lives')}${chip('mode','mapname','Map: name the capital')}${chip('mode','mapclick','Map: find the country')}</div>
+ <div class="row" style="margin-top:8px">${chip('reverse',false,'Country → capital')}${chip('reverse',true,'Capital → country')}${chip('flag',false,'Show names')}${chip('flag',true,'Show flags')}</div>
+ <div class="row" style="margin-top:8px">${chip('len',10,'10 questions')}${chip('len',25,'25')}${chip('len',999,'All')}</div>
+ <div class="row" style="margin-top:8px">${chip('weak',false,'Everything')}${chip('weak',true,`My weak spots (${weak.length})`)}${chip('weak','due',`Review due (${due.length})`)}</div>
+ <button class="go" id="start" ${nothing?'disabled':''}>${nothing?'Nothing to practise here right now':'Start quiz'}</button>
+ ${weak.length?`<h2>Trickiest in ${S.region}</h2><div class="card">${weak.sort((a,b)=>st(b).d-st(a).d).slice(0,8).map(q=>`<div class="split"><span>${q.c}</span><span class="mute">${q.a[0]}</span></div>`).join('')}</div>`:''}
+ <h2>Badges</h2><div class="row">${badges.map(([n,y])=>`<button disabled class="${y?'on':''}" style="${y?'':'opacity:.45'}">${y?'★':'☆'} ${n}</button>`).join('')}</div>
+ <p><button id="reset">Reset progress</button></p>`;
+ wireTabs();const t=S.tab||'cap';
+ if(t!=='cap')app.querySelectorAll(`[data-k=reverse],[data-k=flag],[data-v='"mapname"'],[data-v='"mapclick"']${t==='map'?',[data-k=mode]':''}`).forEach(b=>b.remove());
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=JSON.parse(b.dataset.v);save();home()});
+ $('start').onclick=()=>start();$('statsb').onclick=statsPage;$('boardb').onclick=board;$('daily').onclick=()=>dd?share():start(true);$('mute').onclick=()=>{S.mute=!S.mute;save();home()};
+ let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}S=fresh();save();home()};
+}
+function start(daily){
+ const d=daily===true,tab=d?'cap':S.tab||'cap',mode=d?'choice':tab==='map'?'mapclick':tab!=='cap'&&isMap(S.mode)?'choice':S.mode;
+ let p=pool(d?'World':S.region);
+ if(isMap(mode)||tab==='outline')p=p.filter(onMap);
+ if(!d&&S.weak)p=p.filter(q=>S.weak==='due'?isDue(q):st(q).d>0);
+ if(!p.length)return home();
+ let order=p.map(q=>[Math.random()**(1/(1+st(q).d*(S.weak?2:1))),q]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ if(mode==='survival')order=[...shuffle(p.filter(q=>EASY.includes(q.i))),...shuffle(p.filter(q=>!EASY.includes(q.i))).sort((a,b)=>st(a).d-st(b).d)];
+ if(d)order=shuffle([...ALL],rng(iso()));
+ G={tab,mode,daily:d,date:iso(),rev:tab!=='cap'||!d&&!isMap(mode)&&S.reverse,flag:tab==='cap'&&!d&&!isMap(mode)&&S.flag,marks:[],lives:3,queue:['blitz','survival'].includes(mode)?order:order.slice(0,d?10:S.len),n:0,right:0,run:0,xp:0,missed:new Set(),end:Date.now()+60000};
+ if(mode==='blitz'){const g=G;g.timer=setInterval(()=>{if(G!==g)return clearInterval(g.timer);const s=Math.ceil((g.end-Date.now())/1000);if($('clock'))$('clock').textContent=s+'s';if(s<=0){clearInterval(g.timer);finish()}},200)}
+ next();
+}
+function next(){
+ if(!G.queue.length){if(!['blitz','survival'].includes(G.mode))return finish();G.queue=shuffle(pool(S.region))}
+ const q=G.q=G.queue.shift();G.locked=false;
+ const show=x=>G.rev?x.c:x.a[0],answer=show(q);
+ app.innerHTML=`<div class="split"><button id="quit">Quit</button><span class="mute">${G.mode==='survival'?'❤'.repeat(G.lives):G.mode==='blitz'?`<b id="clock">${Math.ceil((G.end-Date.now())/1000)}s</b>`:`${G.queue.length+1} left`}, run ${G.run}, +${G.xp} XP</span></div>
+ <div class="card"><p class="mute">${G.mode==='mapclick'?'Tap the country with this capital':G.mode==='mapname'?'What is the capital of the highlighted country?':G.rev?'Which country has this capital?':'What is the capital of'}</p>${G.mode==='mapname'?'':G.rev||G.mode==='mapclick'?`<div class="big">${q.a[0]}</div>`:G.flag?`<div class="flag" role="img" aria-label="Flag">${flag(q.i)}</div>`:`<div class="big">${q.c}</div>`}${isMap(G.mode)?'<div id="map"></div>':''}
+ ${G.mode==='mapclick'?'':G.mode==='type'?`<input id="in" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your answer" placeholder="Type your answer"><div class="row"><button id="check">Check</button><button id="skip">I don’t know</button></div>`:'<div class="grid" id="opts"></div>'}
+ <p id="msg" role="status"></p></div>`;
+ $('quit').onclick=home;
+ {const big=app.querySelector('.card .big'),hint=app.querySelector('.card p');
+ if(G.tab==='flag'){hint.textContent='Whose flag is this?';big.className='flag';big.textContent=flag(q.i)}
+ if(G.tab==='outline'){hint.textContent='Which country has this outline?';big.innerHTML=`<svg class="shape" role="img" aria-label="Country outline"><path d="${jsVectorMap.maps.world.paths[q.i].path}"/></svg>`;const v=big.firstChild,b=v.firstChild.getBBox();v.setAttribute('viewBox',`${b.x} ${b.y} ${b.width} ${b.height}`)}
+ if(G.tab==='map'){hint.textContent='Tap this country';big.textContent=q.c}}
+ try{G.map?.destroy()}catch(e){}
+ if(isMap(G.mode)){try{const g=G,dark=getComputedStyle(document.documentElement).colorScheme==='dark';G.map=new jsVectorMap({selector:'#map',map:'world',showTooltip:false,zoomButtons:true,selectedRegions:G.mode==='mapname'?[q.i]:[],regionStyle:{initial:{fill:dark?'#4a6b7a':'#a9bfc7',stroke:dark?'#122c3a':'#fff',strokeWidth:.4},selected:{fill:'#e3a72f'}},onRegionClick:(e,c)=>{const x=ALL.find(y=>y.i===c);if(x&&G===g&&g.mode==='mapclick')mark(x===q,null,x)}});G.map.setFocus({regions:pool(q.r).filter(onMap).map(x=>x.i)})}catch(e){$('map').textContent='The map couldn’t load. Quit and pick another mode.'}}
+ if(G.mode==='mapclick')return;
+ if(G.mode==='type'){const i=$('in');i.focus();const go=()=>i.value.trim()&&mark(match(i.value,q),null,ALL.find(x=>x!==q&&match(i.value,x)));$('check').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};$('skip').onclick=()=>mark(false)}
+ else{const near=shuffle(ALL.filter(x=>x.r===q.r&&show(x)!==answer)).slice(0,3);
+  shuffle([q,...near]).forEach((x,n)=>{const b=document.createElement('button');b.textContent=`${n+1}. ${show(x)}`;b.dataset.ok=x===q?1:'';b.onclick=()=>mark(x===q,b,x);$('opts').append(b)})}
+}
+const norm=s=>s.normalize('NFD').toLowerCase().replace(/^the /,'').replace(/\bsaint\b/g,'st').replace(/[^a-z]/g,'');
+function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]!==b[j-1]));r=n}return r[b.length]}
+const match=(v,q)=>(G.rev?[q.c,...ALIAS[q.i]||[]]:q.a).some(a=>dist(norm(v),norm(a))<=(norm(a).length>5?1:0));
+function mark(ok,btn,picked){
+ if(G.locked)return;G.locked=true;
+ const q=G.q,s={...st(q)};s.seen++;G.n++;G.marks.push(ok);
+ s.n=(s.n||0)+1;s.ok=(s.ok||0)+(ok?1:0);
+ if(!ok){s.box=0;s.due=Date.now()}else if((s.due||0)<=Date.now()){s.box=Math.min(6,(s.box||0)+1);s.due=Date.now()+[1,3,7,14,30,90][s.box-1]*864e5}
+ S.log=S.log||{};const t=S.log[iso()]||={n:0,ok:0};t.n++;if(ok)t.ok++;
+ if(!ok&&picked){S.mix=S.mix||{};const k=q.c+' / '+picked.c;S.mix[k]=(S.mix[k]||0)+1}
+ if(!ok&&G.mode==='survival')G.lives--;
+ if(ok){G.right++;G.run++;s.run++;s.d=Math.max(0,s.d-1);const x=(G.mode==='type'?20:10)+Math.min(G.run,10);G.xp+=x;const l=level();S.xp+=x;if(G.tab!=='cap')S.xpBy={...S.xpBy,[G.tab]:xpOf(G.tab)+x};S.best=Math.max(S.best,G.run);G.up=level()>l}
+ else{G.run=0;s.run=0;s.d=Math.min(10,s.d+2);G.up=false;if(!G.missed.has(q)&&!G.daily&&!['blitz','survival'].includes(G.mode))G.queue.splice(3,0,q);G.missed.add(q)}
+ S.stats[key(q)]=s;
+ if(S.last!==day(0)){S.days=S.last===day(1)?S.days+1:1;S.last=day(0)}
+ save();beep(ok?[660,880]:[220,160]);if(G.up||ok&&G.run%10===0)party();
+ try{G.map?.setSelectedRegions([q.i])}catch(e){}
+ app.querySelectorAll('#opts button').forEach(b=>{if(b.dataset.ok)b.className='ok';b.disabled=true});
+ if(btn&&!ok)btn.className='no';
+ $('msg').textContent=(ok?'Correct':'Not quite')+`: ${q.a.join(' or ')}, ${q.c}.`+(G.up?` Level ${level()} reached!`:'')+(FACTS[q.i]?' '+FACTS[q.i]:'');
+ const g2=G,b=document.createElement('button');b.className='go';b.textContent='Next';b.onclick=()=>g2.mode==='survival'&&!g2.lives?finish():next();$('msg').after(b);
+ if(G.mode==='blitz'){const g=G;b.remove();setTimeout(()=>G===g&&Date.now()<g.end&&next(),ok?500:1200)}else b.focus();
+}
+function finish(){
+ const g=G;G=null;if(g.daily){S.daily={date:g.date,marks:g.marks};save()}
+ app.innerHTML=`<h1>${g.n&&g.right===g.n?'Flawless':'Round complete'}</h1><div class="card"><div class="big">${g.right} of ${g.n} correct</div><p>+${g.xp} XP</p>
+ ${g.missed.size?`<p class="mute">Added to your weak spots:</p>${[...g.missed].map(q=>`<div class="split"><span>${q.c}</span><b>${q.a[0]}</b></div>`).join('')}`:''}</div>
+ ${g.daily?'<button class="go" id="again">Copy my score</button><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea>':'<button class="go" id="again">Play again</button>'}<p><button id="home">Back to the atlas</button></p>`;
+ $('again').onclick=()=>g.daily?share():start();$('home').onclick=home;
+}
+addEventListener('keydown',e=>{if(G&&!G.locked&&G.mode!=='type'){const b=app.querySelectorAll('#opts button')[e.key-1];if(b)b.click()}});
+home();connect();
+</script></body></html>
