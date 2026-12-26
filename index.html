@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geography Atlas</title>
+<meta name="claude:search" content="A geography game covering capitals, flags, country outlines, map finding and a daily rare-answer challenge. Pick a region, answer by choosing or typing, earn XP and levels, and drill the capitals you find hardest.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f0f2;--card:#fff;--ink:#102a3a;--mute:#56707e;--line:#c5d6dc;--sea:#0b5c73;--brass:#e3a72f;--ok:#1f8a5b;--no:#cf4b3f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1d28;--card:#122c3a;--ink:#e6f1f4;--mute:#91acb8;--line:#264655;--sea:#4fb3c9}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1d28;--card:#122c3a;--ink:#e6f1f4;--mute:#91acb8;--line:#264655;--sea:#4fb3c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,transparent 0 47px,color-mix(in srgb,var(--line) 45%,transparent) 47px 48px);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 8px}
+h1{font-size:2.3rem}h2{font-size:1.3rem;margin-top:28px}
+.big{font-size:2.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:12px}
+button,input{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:11px 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--sea)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.on{background:var(--ink);color:var(--bg)}
+.go{background:var(--brass);border-color:var(--brass);color:#102a3a;width:100%;margin-top:18px;font-size:1.1rem}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:16px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sea);transition:width .4s}
+.mute{color:var(--mute)}.split{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ok{background:var(--ok)!important;color:#fff}.no{background:var(--no)!important;color:#fff}
+input{width:100%;margin:16px 0 8px}
+.flag{font:5rem/1.2 "Noto Color Emoji",sans-serif}#map{height:300px;margin-top:12px;touch-action:none}
+.jvm-zoom-btn{position:absolute;left:0;top:0;width:34px;height:34px;padding:0}.jvm-zoom-btn.jvm-zoomout{top:40px}#map.jvm-container{position:relative;overflow:hidden}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days i{aspect-ratio:1;background:var(--line);border-radius:4px}
+.pop{position:fixed;top:-30px;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pop{display:none}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap}.shape{width:100%;height:220px;fill:var(--sea)}
+
+body{background:radial-gradient(900px 500px at 50% -100px,color-mix(in srgb,var(--sea) 28%,transparent),transparent),var(--bg);min-height:100vh}
+.card{border-radius:22px;box-shadow:0 8px 28px #0000001a}
+button{border-radius:999px;transition:transform .12s,border-color .12s}button:active{transform:scale(.96)}
+input{border-radius:14px}h2{margin-top:20px}
+.grid button{border-radius:16px;text-align:left}
+.go{box-shadow:0 4px 0 #a8761a}
+#statsb,#boardb,#mute{display:none}
+.head{display:flex;justify-content:space-between;align-items:center}.head h1{font-size:2rem}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;font-size:1.5rem;padding:4px 12px}
+.menu div{position:absolute;right:0;z-index:20;display:grid;gap:6px;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 12px 30px #0004}
+.tabs{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin:8px 0;scrollbar-width:none}.tabs button{border:0;padding:8px 13px}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:14px}.fold summary{cursor:pointer;font-weight:600}.fold .row,.fold .card{margin-top:10px}.fold>.mute{margin-bottom:0}
+.avs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.avs button{font-size:1.5rem;padding:6px 10px}.avs .on{background:var(--brass)}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.seat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px;text-align:center;overflow-wrap:anywhere}
+.seat b{display:block}.seat .av{font-size:2.4rem}.seat.turn{border-color:var(--brass);box-shadow:0 0 0 4px color-mix(in srgb,var(--brass) 35%,transparent)}.seat.out{opacity:.4;filter:grayscale(1)}
+#time{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}#time i{display:block;height:100%;background:var(--brass);transition:width .5s linear}
+#typing{min-height:2.6em;text-align:center;font:600 1.6rem Fraunces,Georgia,serif;border:2px dashed var(--line);border-radius:16px;padding:6px;overflow-wrap:anywhere}
+.used{display:flex;flex-wrap:wrap;gap:6px}.used span{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.85rem}
+.float{position:fixed;bottom:40px;font-size:42px;pointer-events:none;animation:up 2s ease-out forwards}@keyframes up{to{transform:translateY(-60vh);opacity:0}}
+html:root[data-skin=parchment]{color-scheme:light;--bg:#f1e6cc;--card:#fbf4e2;--ink:#40301c;--mute:#7a6648;--line:#d8c59c;--sea:#8c2f2f}
+html:root[data-skin=midnight]{color-scheme:dark;--bg:#000;--card:#0b1116;--ink:#d8fbff;--mute:#6fa9b3;--line:#17363d;--sea:#14d9e8}
+html:root[data-skin=terminal]{color-scheme:dark;--bg:#14181b;--card:#1d2327;--ink:#ffd27a;--mute:#b59660;--line:#3b4248;--sea:#e3a72f}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.stamp{border:3px double currentColor;border-radius:14px;padding:8px 12px;text-align:center;color:var(--mute);opacity:.45;text-transform:uppercase;font-size:.8rem;letter-spacing:.06em}.stamp.won{opacity:1}.stamp small{display:block}
+</style></head><body><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const RAW={
+Europe:"Albania|Tirana;Andorra|Andorra la Vella;Austria|Vienna;Belarus|Minsk;Belgium|Brussels;Bosnia and Herzegovina|Sarajevo;Bulgaria|Sofia;Croatia|Zagreb;Czechia|Prague;Denmark|Copenhagen;Estonia|Tallinn;Finland|Helsinki;France|Paris;Germany|Berlin;Greece|Athens;Hungary|Budapest;Iceland|Reykjavík;Ireland|Dublin;Italy|Rome;Latvia|Riga;Liechtenstein|Vaduz;Lithuania|Vilnius;Luxembourg|Luxembourg;Malta|Valletta;Moldova|Chișinău;Monaco|Monaco;Montenegro|Podgorica;Netherlands|Amsterdam;North Macedonia|Skopje;Norway|Oslo;Poland|Warsaw;Portugal|Lisbon;Romania|Bucharest;Russia|Moscow;San Marino|San Marino;Serbia|Belgrade;Slovakia|Bratislava;Slovenia|Ljubljana;Spain|Madrid;Sweden|Stockholm;Switzerland|Bern;Ukraine|Kyiv/Kiev;United Kingdom|London;Vatican City|Vatican City",
+Asia:"Afghanistan|Kabul;Armenia|Yerevan;Azerbaijan|Baku;Bahrain|Manama;Bangladesh|Dhaka;Bhutan|Thimphu;Brunei|Bandar Seri Begawan;Cambodia|Phnom Penh;China|Beijing;Cyprus|Nicosia;Georgia|Tbilisi;India|New Delhi;Indonesia|Jakarta;Iran|Tehran;Iraq|Baghdad;Israel|Jerusalem;Japan|Tokyo;Jordan|Amman;Kazakhstan|Astana;Kuwait|Kuwait City;Kyrgyzstan|Bishkek;Laos|Vientiane;Lebanon|Beirut;Malaysia|Kuala Lumpur/Putrajaya;Maldives|Malé;Mongolia|Ulaanbaatar;Myanmar|Naypyidaw;Nepal|Kathmandu;North Korea|Pyongyang;Oman|Muscat;Pakistan|Islamabad;Palestine|East Jerusalem/Ramallah;Philippines|Manila;Qatar|Doha;Saudi Arabia|Riyadh;Singapore|Singapore;South Korea|Seoul;Sri Lanka|Sri Jayawardenepura Kotte/Colombo/Kotte;Syria|Damascus;Tajikistan|Dushanbe;Thailand|Bangkok;Timor-Leste|Dili;Turkey|Ankara;Turkmenistan|Ashgabat;United Arab Emirates|Abu Dhabi;Uzbekistan|Tashkent;Vietnam|Hanoi;Yemen|Sana'a",
+Africa:"Algeria|Algiers;Angola|Luanda;Benin|Porto-Novo;Botswana|Gaborone;Burkina Faso|Ouagadougou;Burundi|Gitega;Cabo Verde|Praia;Cameroon|Yaoundé;Central African Republic|Bangui;Chad|N'Djamena;Comoros|Moroni;DR Congo|Kinshasa;Republic of the Congo|Brazzaville;Djibouti|Djibouti;Egypt|Cairo;Equatorial Guinea|Ciudad de la Paz/Malabo;Eritrea|Asmara;Eswatini|Mbabane/Lobamba;Ethiopia|Addis Ababa;Gabon|Libreville;Gambia|Banjul;Ghana|Accra;Guinea|Conakry;Guinea-Bissau|Bissau;Ivory Coast|Yamoussoukro;Kenya|Nairobi;Lesotho|Maseru;Liberia|Monrovia;Libya|Tripoli;Madagascar|Antananarivo;Malawi|Lilongwe;Mali|Bamako;Mauritania|Nouakchott;Mauritius|Port Louis;Morocco|Rabat;Mozambique|Maputo;Namibia|Windhoek;Niger|Niamey;Nigeria|Abuja;Rwanda|Kigali;São Tomé and Príncipe|São Tomé;Senegal|Dakar;Seychelles|Victoria;Sierra Leone|Freetown;Somalia|Mogadishu;South Africa|Pretoria/Cape Town/Bloemfontein;South Sudan|Juba;Sudan|Khartoum;Tanzania|Dodoma;Togo|Lomé;Tunisia|Tunis;Uganda|Kampala;Zambia|Lusaka;Zimbabwe|Harare",
+"North America":"Antigua and Barbuda|St. John's;Bahamas|Nassau;Barbados|Bridgetown;Belize|Belmopan;Canada|Ottawa;Costa Rica|San José;Cuba|Havana;Dominica|Roseau;Dominican Republic|Santo Domingo;El Salvador|San Salvador;Grenada|St. George's;Guatemala|Guatemala City;Haiti|Port-au-Prince;Honduras|Tegucigalpa;Jamaica|Kingston;Mexico|Mexico City;Nicaragua|Managua;Panama|Panama City;Saint Kitts and Nevis|Basseterre;Saint Lucia|Castries;Saint Vincent and the Grenadines|Kingstown;Trinidad and Tobago|Port of Spain;United States|Washington, D.C./Washington",
+"South America":"Argentina|Buenos Aires;Bolivia|Sucre/La Paz;Brazil|Brasília;Chile|Santiago;Colombia|Bogotá;Ecuador|Quito;Guyana|Georgetown;Paraguay|Asunción;Peru|Lima;Suriname|Paramaribo;Uruguay|Montevideo;Venezuela|Caracas",
+Oceania:"Australia|Canberra;Fiji|Suva;Kiribati|Tarawa/South Tarawa;Marshall Islands|Majuro;Micronesia|Palikir;Nauru|Yaren;New Zealand|Wellington;Palau|Ngerulmud;Papua New Guinea|Port Moresby;Samoa|Apia;Solomon Islands|Honiara;Tonga|Nuku'alofa;Tuvalu|Funafuti;Vanuatu|Port Vila"};
+const ALL=Object.entries(RAW).flatMap(([r,s])=>s.split(';').map(x=>{const[c,a]=x.split('|');return{r,c,a:a.split('/')}}));
+const KEY='capitals-atlas',$=id=>document.getElementById(id),app=$('app');
+const fresh=()=>({xp:0,best:0,days:0,last:'',stats:{},region:'Europe',mode:'choice',weak:false,reverse:false,len:10});
+let S=fresh(),saved=true;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){saved=false}
+const save=()=>{snap();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saved=false}push()};
+const st=q=>S.stats[key(q)]||{d:0,run:0,seen:0};
+const pool=r=>ALL.filter(q=>r==='World'||q.r===r);
+const mastered=q=>st(q).run>=3;
+const level=()=>Math.floor((1+Math.sqrt(1+S.xp/12.5))/2);
+const floor=l=>50*l*(l-1);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=o=>new Date(Date.now()-o*864e5).toDateString();
+let G=null;
+const CODES="AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE DZ AO BJ BW BF BI CV CM CF TD KM CD CG DJ EG GQ ER SZ ET GA GM GH GN GW CI KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US AR BO BR CL CO EC GY PY PE SR UY VE AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU".split(' ');
+ALL.forEach((q,i)=>q.i=CODES[i]);
+const flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt()));
+const EASY="FR DE IT ES GB IE PT GR RU JP CN IN US CA MX BR AR EG AU NZ NL BE SE NO DK PL AT KR TH CU PE KE".split(' ');
+const FACTS={FR:"Paris is divided into 20 districts called arrondissements.",JP:"Tokyo was called Edo until 1868.",AU:"Canberra was purpose-built as a compromise between Sydney and Melbourne.",CA:"Ottawa was chosen by Queen Victoria in 1857.",BR:"Brasília was built in under four years and opened in 1960.",TR:"Ankara replaced Istanbul as capital in 1923.",IS:"Reykjavík means “smoky bay”.",BO:"Sucre is the constitutional capital, La Paz the seat of government.",ZA:"South Africa splits its government across three cities.",NG:"Abuja took over from Lagos in 1991.",KZ:"Astana has been renamed several times.",MN:"Ulaanbaatar is often ranked the coldest capital.",EC:"Quito sits almost on the equator.",NZ:"Wellington is famous for its wind.",US:"Washington, D.C. is not part of any state.",VA:"Vatican City is both the country and the city.",PE:"Lima is one of the driest capitals.",TH:"Bangkok’s full ceremonial name is famously long.",EG:"Cairo comes from the Arabic for “the victorious”.",SK:"Bratislava borders two other countries.",SI:"Ljubljana’s symbol is a dragon.",CH:"Bern is often linked with bears, its emblem.",MM:"Naypyidaw became the capital in the mid-2000s.",CI:"Yamoussoukro is official, but Abidjan is the biggest city.",TZ:"Dodoma sits near the middle of the country.",PK:"Islamabad was planned and built in the 1960s.",BT:"Thimphu is known for having no traffic lights.",PW:"Ngerulmud is one of the least populated capitals.",AR:"Buenos Aires means “good airs”.",KE:"Nairobi has a national park on its edge."};
+const iso=(o=0)=>new Date(Date.now()-o*864e5).toISOString().slice(0,10);
+const isDue=q=>st(q).seen&&(st(q).due||0)<=Date.now();
+const isMap=m=>m==='mapname'||m==='mapclick';
+const onMap=q=>{const w=window.jsVectorMap?.maps?.world;return !w||!!w.paths[q.i]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+function rng(seed){let a=[...seed].reduce((h,c)=>Math.imul(h^c.charCodeAt(),16777619),2166136261);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+let audio;
+function beep(f){if(S.mute)return;try{audio=audio||new AudioContext();f.forEach((v,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.09;o.frequency.value=v;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function party(){for(let i=0;i<30;i++){const e=document.createElement('span');e.className='pop';e.textContent=['🎉','⭐','🌍'][i%3];e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*.5+'s';document.body.append(e);setTimeout(()=>e.remove(),2600)}}
+// sync: Supabase Auth + Postgres (local progress stays as offline backup)
+const SUPA_URL='https://stmkgjlcwkagmnerpvny.supabase.co';
+const SUPA_KEY='sb_publishable_CGPc_No2xiN4K0KnR41GYQ_2XBZfNLt';
+let sb=null,currentUser=null,sync='Saved in this browser.',timer;
+try{if(window.supabase?.createClient)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);else sync='Supabase script blocked/offline (local save only).'}catch(e){sync='Supabase init error (local save only).'}
+function claim(){const id=currentUser.id;if(S.owner&&S.owner!==id){try{localStorage.setItem(KEY+'-'+S.owner,JSON.stringify(S));S={...fresh(),...JSON.parse(localStorage.getItem(KEY+'-'+id)||'{}')}}catch(e){S=fresh()}}S.owner=id}
+async function pullCloud(){if(!sb||!currentUser)return;claim();try{const{data:blob}=await sb.from('progress_blobs').select('state_json').eq('user_id',currentUser.id).maybeSingle();if(blob?.state_json&&(blob.state_json.xp||0)>S.xp){S={...fresh(),...blob.state_json};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}sync=`Synced as ${S.name||currentUser.email}`;push()}catch(e){}}
+function push(){clearTimeout(timer);timer=setTimeout(async()=>{if(!sb||!currentUser)return;try{await sb.from('progress_blobs').upsert({user_id:currentUser.id,state_json:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(S.name){await sb.from('profiles').upsert({id:currentUser.id,username:S.name,xp:S.xp,best_streak:S.best,daily_date:S.daily?.date||'',daily_score:S.daily?S.daily.marks.filter(Boolean).length:0,updated_at:new Date().toISOString()})}sync=`Synced as ${S.name||currentUser.email}`}catch(e){sync='Sync failed, saved in browser.'}},800)}
+async function connect(){if(!sb)return;try{const{data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;if(currentUser)await pullCloud();if(!G&&$('start'))home();sb.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;if(currentUser)await pullCloud();else sync='Saved in this browser.';if(!G&&$('start'))home()})}catch(e){}}
+const back=()=>{$('home').onclick=home};
+function statsPage(){
+ const log=S.log||{},names=Object.keys(RAW);
+ const rows=names.map(r=>{const a=pool(r).map(st),ok=a.reduce((n,s)=>n+(s.ok||0),0),n=a.reduce((n,s)=>n+(s.ok===undefined?0:s.n||0),0);return`<div class="split"><span>${r}</span><span>${n?Math.round(ok/n*100)+'%':'no data yet'}</span></div><div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div>`}).join('');
+ const mix=Object.entries(S.mix||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ app.innerHTML=`<button id="home">Back</button><h2>Accuracy by region</h2><div class="card">${rows}</div>
+ <h2>Accuracy, last 14 days</h2><div class="card" style="display:flex;gap:4px;height:130px;align-items:flex-end">${[...Array(14)].map((_,i)=>{const d=log[iso(13-i)];return`<i title="${iso(13-i)}" style="flex:1;background:var(--sea);height:${d?Math.max(3,d.ok/d.n*100):1}%"></i>`}).join('')}</div>
+ <h2>Activity, last 5 weeks</h2><div class="card days">${[...Array(35)].map((_,i)=>{const d=log[iso(34-i)];return`<i title="${iso(34-i)}: ${d?.n||0} answers" style="${d?`background:var(--brass);opacity:${Math.min(1,.35+d.n/40)}`:''}"></i>`}).join('')}</div>
+ <h2>Your mix-ups</h2><div class="card">${mix.map(([k,n])=>`<div class="split"><span>${esc(k)}</span><span>${n}×</span></div>`).join('')||'None recorded yet.'}</div>`;back();masteryMap();
+}
+async function board(){
+ app.innerHTML=`<button id="home">Back</button><h2>Account</h2><div class="card" id="authBox"></div><h2>Leaderboard</h2><div class="card" id="list">Loading…</div>`;back();
+ if(!sb){$('authBox').textContent='Supabase client unavailable (local save only).';$('list').textContent='Leaderboard unavailable.';return}
+ if(!currentUser){$('authBox').innerHTML=`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ chars)"><div class="row"><button id="login">Sign in</button><button id="signup">Create account</button></div><p class="mute" id="authMsg"></p>`;$('login').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('authMsg').textContent=error?error.message:'Signed in!';if(!error)board()};$('signup').onclick=async()=>{const{error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value});$('authMsg').textContent=error?error.message:'Account created! You can sign in now.'}}
+ else{$('authBox').innerHTML=`<p class="mute">Signed in as ${esc(currentUser.email)}</p><input id="nick" maxlength="20" placeholder="Leaderboard nickname" value="${esc(S.name||'')}"><div class="row"><button id="join">Save nickname</button><button id="logout">Sign out</button></div>`;$('join').onclick=()=>{S.name=$('nick').value.trim();save();setTimeout(board,900)};$('logout').onclick=async()=>{await sb.auth.signOut();board()}}
+ const{data,error}=await sb.from('profiles').select('username,xp,daily_date,daily_score').order('xp',{ascending:false}).limit(20);
+ const rows=Array.isArray(data)?data:[];
+ if($('list'))$('list').innerHTML=error?`Could not load leaderboard (${esc(error.message||'check RLS/table')}).`:(rows.map((x,i)=>`<div class="split"><span>${i+1}. ${esc(x.username)}</span><span>${esc(x.xp)} XP${x.daily_date===iso()?`, today ${esc(x.daily_score)}/10`:''}</span></div>`).join('')||'No one has joined yet.')
+}
+function share(){const m=S.daily.marks,t=`Capitals Atlas daily ${S.daily.date}: ${m.filter(Boolean).length}/10 ${m.map(x=>x?'🟩':'🟥').join('')}`;const box=$('shared');box.value=t;box.hidden=false;box.select();navigator.clipboard?.writeText(t).catch(()=>{})}
+
+
+
+const TABS={cap:'Capitals',flag:'Flags',outline:'Outlines',map:'Map',deep:'Daily deep dive',arcade:'Arcade',party:'Party'};
+const key=q=>{const t=G?G.tab:S.tab||'cap';return t==='cap'?q.c:t+':'+q.c};
+const xpOf=t=>t==='cap'?S.xp-Object.values(S.xpBy||{}).reduce((a,b)=>a+b,0):(S.xpBy||{})[t]||0;
+const lvl=x=>Math.floor((1+Math.sqrt(1+x/12.5))/2);
+const tabs=()=>`<nav class="tabs">${Object.entries(TABS).map(([k,v])=>`<button class="${(S.tab||'cap')===k?'on':''}" data-tab="${k}">${v}</button>`).join('')}</nav>`;
+const wireTabs=()=>app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();home()});
+const ALIAS={GB:['UK','Britain','Great Britain'],US:['USA','US','America','United States of America'],AE:['UAE'],CI:['Cote d’Ivoire'],CD:['Democratic Republic of the Congo','DRC'],CG:['Congo'],CZ:['Czech Republic'],CV:['Cape Verde'],TL:['East Timor'],MM:['Burma'],SZ:['Swaziland'],VA:['Vatican'],BA:['Bosnia'],MK:['Macedonia'],TR:['Turkiye']};
+// daily deep dive: rarer answers score more
+const TIER={10:"FR DE IT ES GB US CA CN JP IN AU BR RU MX EG",30:"IE PT GR NL BE SE NO DK PL AT CH TH KR AR NZ ZA TR CU PE CL CO JM KE NG MA IS FI PK VN ID PH SA IL IR IQ UA",85:"AD LI SM MC MD ME MK BY BT BN TJ KG TM BH OM DJ ER GM GW GQ BI MW LS SZ BJ TG BF MR NE CF TD GA CG GN SL LR BZ SR GY",100:"TL KM CV ST SC KI MH FM NR PW TV VU SB TO WS KN LC VC DM GD AG"};
+const pts=c=>+(Object.keys(TIER).find(k=>TIER[k].split(' ').includes(c))||60);
+const inSet=s=>q=>s.split(' ').includes(q.i);
+const PROMPTS=[
+ ['A country in Africa',q=>q.r==='Africa'],['A country in Asia',q=>q.r==='Asia'],['A country in Europe',q=>q.r==='Europe'],['A country in Oceania',q=>q.r==='Oceania'],['A country in South America',q=>q.r==='South America'],['A country in North America or the Caribbean',q=>q.r==='North America'],
+ ...[...'BCMST'].map(l=>[`A country starting with ${l}`,q=>q.c.startsWith(l)]),
+ ['A country ending in “a”',q=>q.c.endsWith('a')],['A country ending in “land” or “lands”',q=>/lands?$/.test(q.c)],['A country with “and” as a separate word in its name',q=>/ and /.test(q.c)],
+ ...[...'ABMP'].map(l=>[`A capital city starting with ${l}`,q=>q.a[0].startsWith(l),1]),
+ ['A capital city in Africa',q=>q.r==='Africa',1],['A capital city in Europe',q=>q.r==='Europe',1],['A capital city in Asia',q=>q.r==='Asia',1],
+ ['An island nation',inSet('GB IE IS MT CY JP PH ID LK MV SG BH NZ AU FJ KI MH FM NR PW WS SB TO TV VU CU JM BS BB AG DM GD KN LC VC TT HT DO MG MU SC KM CV ST TL PG')],
+ ['A country starting with L',q=>q.c.startsWith('L')],
+ ['A landlocked country',inSet("AD AT BY CH CZ HU LI LU MD MK RS SK SM VA AF AM AZ BT KG KZ LA MN NP TJ TM UZ BF BI BW CF TD ET LS MW ML NE RW SS SZ UG ZM ZW BO PY")],
+ ['A country the equator passes through',inSet("EC CO BR ST GA CG CD UG KE SO MV ID KI")]];
+function deepHome(){
+ const d=S.deep?.date===iso()?S.deep:null;
+ app.innerHTML=`${head()}${tabs()}<div class="card"><h2 style="margin:0">Daily deep dive</h2><p>Seven prompts, 25 seconds each. The less obvious your answer, the more you score. ${lvl(xpOf('deep'))>0?`Level ${lvl(xpOf('deep'))}, ${xpOf('deep')} XP.`:''}</p>
+ ${d?d.rows.map(r=>`<div class="split"><span>${esc(r[0])}: <b>${esc(r[1]||'no answer')}</b></span><span>${r[2]}</span></div>`).join('')+`<p class="big">${d.total} points</p><button id="copy">Copy my score</button><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea>`:'<button class="go" id="dive">Start today’s dive</button>'}</div>`;
+ wireTabs();
+ if(d)$('copy').onclick=()=>{const b=$('shared');b.value=`Deep dive ${d.date}: ${d.total}/700 ${d.rows.map(r=>r[2]>=85?'🟪':r[2]>=60?'🟦':r[2]?'🟨':'⬛').join('')}`;b.hidden=false;b.select();navigator.clipboard?.writeText(b.value).catch(()=>{})};
+ else $('dive').onclick=dive;
+}
+function dive(){
+ const date=iso(),list=shuffle([...PROMPTS],rng('deep'+date)).slice(0,7),rows=[];let n=0;
+ const ask=()=>{
+  const [text,fit,cap]=list[n],end=Date.now()+25000,g=G={tab:'deep',mode:'type',locked:true};
+  app.innerHTML=`<div class="split"><button id="quit">Quit</button><span>${n+1} of 7, <b id="clock">25s</b></span></div><div class="card"><div class="big">${text}</div><input id="in" autocomplete="off" aria-label="Your answer"><button id="ok">Lock in</button></div>`;
+  const i=$('in');i.focus();
+  const done=()=>{if(G!==g)return;clearInterval(g.t);const v=i.value.trim(),hit=v&&ALL.filter(fit).find(q=>(cap?q.a:[q.c,...ALIAS[q.i]||[]]).some(a=>norm(a)===norm(v))),score=hit?pts(hit.i):0;rows.push([text,v,score]);beep(score?[660,880]:[220,160]);
+   if(++n<7)return ask();G=null;const total=rows.reduce((a,r)=>a+r[2],0),x=Math.round(total/5);S.xp+=x;S.xpBy={...S.xpBy,deep:xpOf('deep')+x};S.deep={date,rows,total};save();party();deepHome()};
+  $('quit').onclick=()=>{clearInterval(g.t);home()};$('ok').onclick=done;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done()}};
+  g.t=setInterval(()=>{if(G!==g)return clearInterval(g.t);const s=Math.ceil((end-Date.now())/1000);if($('clock'))$('clock').textContent=s+'s';if(s<=0)done()},200);
+ };
+ // one attempt a day: quitting still uses it up
+ S.deep={date,rows:[],total:0};save();ask();
+}
+
+// layout: header menu, folding sections, theme
+const AVATARS=['🐲','👽','🤖','🦊','🐼','🐸','🦁','🐙','🦉','🐧','🐨','🦄','🐯','🐢','🦈'];
+const theme=()=>{document.documentElement.dataset.skin=S.skin||'classic';if(S.theme)document.documentElement.dataset.theme=S.theme};
+const head=()=>`<div class="head"><h1>Geography Atlas</h1><details class="menu"><summary aria-label="Menu">☰</summary><div><button data-menu="shop">💎 Gem shop (${gems()})</button><button data-menu="stats">📊 Stats</button><button data-menu="board">🏆 Account and leaderboard</button><button data-menu="sound">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button><button data-menu="theme">🌓 Light or dark</button></div></details></div>`;
+app.addEventListener('click',e=>{const m=e.target.closest('[data-menu]')?.dataset.menu;if(!m)return;
+ if(m==='shop')return shop();if(m==='stats')return statsPage();if(m==='board')return board();
+ if(m==='sound')S.mute=!S.mute;
+ if(m==='theme')S.theme=getComputedStyle(document.documentElement).colorScheme==='dark'?'light':'dark';
+ save();theme();home()});
+const open_={};
+function tidy(){
+ [...app.querySelectorAll(':scope>h2')].forEach(t=>{const title=t.textContent,name=title==='How?'?'⚙️ Quiz options':title==='Badges'?'🏅 Badges':title.startsWith('Trickiest')?'🧠 '+title:null;if(!name)return;
+  const d=document.createElement('details');d.className='fold';d.open=!!open_[name[0]];d.ontoggle=()=>open_[name[0]]=d.open;d.innerHTML=`<summary>${esc(name)}</summary>`;
+  let n=t.nextElementSibling;while(n&&n.tagName!=='H2'&&n.id!=='start'&&!n.querySelector('#reset')){const next=n.nextElementSibling;d.append(n);n=next}t.replaceWith(d)});
+}
+function react(emoji){if(!AVATARS.concat('👏','😂','😱','🔥').includes(emoji))return;const e=document.createElement('span');e.className='float';e.textContent=emoji;e.style.left=10+Math.random()*75+'vw';document.body.append(e);setTimeout(()=>e.remove(),2000)}
+
+// gems: 1 per 10 XP ever earned, minus what has been spent. XP never goes down.
+const gems=()=>Math.floor(S.xp/10)-(S.spent||0);
+const SHOP=[['classic','Classic Atlas',0],['parchment','Parchment',50],['midnight','Midnight Radar',100],['terminal','Retro Terminal',150],['🐲','Dragon avatar',40],['👽','Alien avatar',60],['🤖','Robot avatar',80]];
+const has=id=>id==='classic'||(S.owned||[]).includes(id);
+function shop(){
+ app.innerHTML=`<button id="home">← Back</button><h2>Gem shop</h2><p>💎 ${gems()} gems. You earn 1 for every 10 XP in any mode.</p><div class="grid">${SHOP.map(([id,n,c])=>`<button data-buy="${id}" ${!has(id)&&gems()<c?'disabled':''}>${n}<br><small>${has(id)?((S.skin||'classic')===id?'In use':id.length>3?'Owned, tap to use':'Owned'):'💎 '+c}</small></button>`).join('')}</div>`;back();
+ app.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const[id,,c]=SHOP.find(x=>x[0]===b.dataset.buy);if(!has(id)){if(gems()<c)return;S.spent=(S.spent||0)+c;S.owned=[...S.owned||[],id]}if(id.length>3)S.skin=id;save();theme();shop()});
+}
+function masteryMap(){
+ const d=document.createElement('div');d.innerHTML=`<h2>My world map</h2><p class="mute">Green mastered, gold learning, red weak, grey unseen.</p><div class="card"><div id="map"></div></div>${Object.keys(S.mix||{}).length?'<button class="go" id="untangle">Untangle my mix-ups</button>':''}`;app.append(d);
+ try{new jsVectorMap({selector:'#map',map:'world',showTooltip:false,zoomButtons:true});ALL.forEach(q=>{const s=st(q),el=document.querySelector(`#map [data-code="${q.i}"]`);if(el)el.style.fill=!s.seen?'#9aa8ad':s.d>0?'#cf4b3f':s.run>=3?'#1f8a5b':'#e3a72f'})}catch(e){$('map').textContent='Map unavailable.'}
+ if($('untangle'))$('untangle').onclick=()=>{const list=Object.entries(S.mix).sort((a,b)=>b[1]-a[1]).slice(0,4).flatMap(([k])=>k.split(' / ').map(n=>ALL.find(q=>q.c===n))).filter(Boolean);start(list)};
+}
+const vowelless=s=>s.replace(/[aeiouáàâãéèêíìîóòôõúùûăī]/gi,'_');
+function shake(){app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake')}
+function out(i){const s=P.s,p=s.players[i];if(!p)return;p.hearts=0;s.msg=`${p.name} was removed.`;if(!ending()&&i===s.cur)nextTurn();sync_();draw()}
+function ending(){const s=P.s,alive=s.players.filter(x=>x.hearts>0);if(s.phase!=='play'||alive.length>1)return false;s.phase='over';s.winner=alive[0]?.name||'';return true}
+function hostBar(){
+ const s=P.s;if(!P.host||s.phase!=='play')return;const d=document.createElement('div');d.className='fold';
+ d.innerHTML=`<div class="row"><button id="pause">${s.paused?'▶ Resume':'⏸ Pause'}</button><button id="skip">⏭ New category</button>${s.players.map((p,i)=>i&&p.hearts>0?`<button data-kick="${i}">Remove ${esc(p.name)}</button>`:'').join('')}</div>`;app.append(d);
+ $('pause').onclick=()=>{s.paused=!s.paused;s.msg=s.paused?'Game paused.':'';sync_();draw()};
+ $('skip').onclick=()=>{newCat();P.end=Date.now()+s.cfg.secs*1000;s.turn++;s.paused=false;sync_();draw()};
+ d.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>out(+b.dataset.kick));
+}
+
+// borders, area and latitude from the world-countries dataset (mledoze, ODbL)
+const GEO={"AF":[652230,33,"IR PK TM UZ TJ CN"],"AO":[1246700,-12,"CG CD ZM NA"],"AL":[28748,41,"ME GR MK"],"AD":[468,42,"FR ES"],"AE":[83600,24,"OM SA"],"AR":[2780400,-34,"BO BR CL PY UY"],"AM":[29743,40,"AZ GE IR TR"],"AG":[442,17,""],"AU":[7692024,-27,""],"AT":[83871,47,"CZ DE HU IT LI SK SI CH"],"AZ":[86600,40,"AM GE IR RU TR"],"BI":[27834,-4,"CD RW TZ"],"BE":[30528,51,"FR DE LU NL"],"BJ":[112622,10,"BF NE NG TG"],"BF":[272967,13,"BJ CI GH ML NE TG"],"BD":[147570,24,"MM IN"],"BG":[110879,43,"GR MK RO RS TR"],"BH":[765,26,""],"BS":[13943,24,""],"BA":[51209,44,"HR ME RS"],"BY":[207600,53,"LV LT PL RU UA"],"BZ":[22966,17,"GT MX"],"BO":[1098581,-17,"AR BR CL PY PE"],"BR":[8515767,-10,"AR BO CO GY PY PE SR UY VE"],"BB":[430,13,""],"BN":[5765,4,"MY"],"BT":[38394,28,"CN IN"],"BW":[582000,-22,"NA ZA ZM ZW"],"CF":[622984,7,"CM TD CD CG SS SD"],"CA":[9984670,60,"US"],"CH":[41284,47,"AT FR IT LI DE"],"CL":[756102,-30,"AR BO PE"],"CN":[9706961,35,"AF BT MM IN KZ NP KP KG LA MN PK RU TJ VN"],"CI":[322463,8,"BF GH GN LR ML"],"CM":[475442,6,"CF TD CG GQ GA NG"],"CD":[2344858,0,"AO BI CF CG RW SS TZ UG ZM"],"CG":[342000,-1,"AO CM CF CD GA"],"CO":[1141748,4,"BR EC PA PE VE"],"KM":[1862,-12,""],"CV":[4033,16,""],"CR":[51100,10,"NI PA"],"CU":[109884,22,""],"CY":[9251,35,""],"CZ":[78865,50,"AT DE PL SK"],"DE":[357114,51,"AT BE CZ DK FR LU NL PL CH"],"DJ":[23200,12,"ER ET SO"],"DM":[751,15,""],"DK":[43094,56,"DE"],"DO":[48671,19,"HT"],"DZ":[2381741,28,"TN LY NE MR ML MA"],"EC":[276841,-2,"CO PE"],"EG":[1002450,27,"IL LY PS SD"],"ER":[117600,15,"DJ ET SD"],"ES":[505992,40,"AD FR PT MA"],"EE":[45227,59,"LV RU"],"ET":[1104300,8,"DJ ER KE SO SS SD"],"FI":[338424,64,"NO SE RU"],"FJ":[18272,-18,""],"FR":[551695,46,"AD BE DE IT LU MC ES CH"],"FM":[702,7,""],"GA":[267668,-1,"CM CG GQ"],"GB":[242900,54,"IE"],"GE":[69700,42,"AM AZ RU TR"],"GH":[238533,8,"BF CI TG"],"GN":[245857,11,"CI GW LR ML SN SL"],"GM":[10689,13,"SN"],"GW":[36125,12,"GN SN"],"GQ":[28051,2,"CM GA"],"GR":[131990,39,"AL BG TR MK"],"GD":[344,12,""],"GT":[108889,16,"BZ SV HN MX"],"GY":[214969,5,"BR SR VE"],"HN":[112492,15,"GT SV NI"],"HR":[56594,45,"BA HU ME RS SI"],"HT":[27750,19,"DO"],"HU":[93028,47,"AT HR RO RS SK SI UA"],"ID":[1904569,-5,"TL MY PG"],"IN":[3287590,20,"BD BT MM CN NP PK"],"IE":[70273,53,"GB"],"IR":[1648195,32,"AF AM AZ IQ PK TR TM"],"IQ":[438317,33,"IR JO KW SA SY TR"],"IS":[103000,65,""],"IL":[20770,31,"EG JO LB PS SY"],"IT":[301336,43,"AT FR SM SI CH VA"],"JM":[10991,18,""],"JO":[89342,31,"IQ IL PS SA SY"],"JP":[377930,36,""],"KZ":[2724900,48,"CN KG RU TM UZ"],"KE":[580367,1,"ET SO SS TZ UG"],"KG":[199951,41,"CN KZ TJ UZ"],"KH":[181035,13,"LA TH VN"],"KI":[811,1,""],"KN":[261,17,""],"KR":[100210,37,"KP"],"KW":[17818,30,"IQ SA"],"LA":[236800,18,"MM KH CN TH VN"],"LB":[10452,34,"IL SY"],"LR":[111369,6,"GN CI SL"],"LY":[1759540,25,"DZ TD EG NE SD TN"],"LC":[616,14,""],"LI":[160,47,"AT CH"],"LK":[65610,7,"IN"],"LS":[30355,-30,"ZA"],"LT":[65300,56,"BY LV PL RU"],"LU":[2586,50,"BE FR DE"],"LV":[64559,57,"BY EE LT RU"],"MA":[446550,32,"DZ ES"],"MC":[2,44,"FR"],"MD":[33846,47,"RO UA"],"MG":[587041,-20,""],"MV":[300,3,""],"MX":[1964375,23,"BZ GT US"],"MH":[181,9,""],"MK":[25713,42,"AL BG GR RS"],"ML":[1240192,17,"DZ BF GN CI MR NE SN"],"MT":[316,36,""],"MM":[676578,22,"BD CN IN LA TH"],"ME":[13812,42,"AL BA HR RS"],"MN":[1564110,46,"CN RU"],"MZ":[801590,-18,"MW ZA SZ TZ ZM ZW"],"MR":[1030700,20,"DZ ML SN"],"MU":[2040,-20,""],"MW":[118484,-14,"MZ TZ ZM"],"MY":[330803,2,"BN ID TH"],"NA":[825615,-22,"AO BW ZA ZM"],"NE":[1267000,16,"DZ BJ BF TD LY ML NG"],"NG":[923768,10,"BJ CM TD NE"],"NI":[130373,13,"CR HN"],"NL":[41850,52,"BE DE"],"NO":[323802,62,"FI SE RU"],"NP":[147181,28,"CN IN"],"NR":[21,-1,""],"NZ":[270467,-41,""],"OM":[309500,21,"SA AE YE"],"PK":[881912,30,"AF CN IN IR"],"PA":[75417,9,"CO CR"],"PE":[1285216,-10,"BO BR CL CO EC"],"PH":[342353,13,""],"PW":[459,8,""],"PG":[462840,-6,"ID"],"PL":[312679,52,"BY CZ DE LT RU SK UA"],"KP":[120538,40,"CN KR RU"],"PT":[92090,40,"ES"],"PY":[406752,-23,"AR BO BR"],"PS":[6220,32,"IL EG JO"],"QA":[11586,26,"SA"],"RO":[238391,46,"BG HU MD RS UA"],"RU":[17098242,60,"AZ BY CN EE FI GE KZ KP LV LT MN NO PL UA"],"RW":[26338,-2,"BI CD TZ UG"],"SA":[2149690,25,"IQ JO KW OM QA AE YE"],"SD":[1886068,15,"CF TD EG ER ET LY SS"],"SN":[196722,14,"GM GN GW ML MR"],"SG":[710,1,""],"SB":[28896,-8,""],"SL":[71740,8,"GN LR"],"SV":[21041,14,"GT HN"],"SM":[61,44,"IT"],"SO":[637657,10,"DJ ET KE"],"RS":[88361,44,"BA BG HR HU MK ME RO"],"SS":[619745,7,"CF CD ET KE SD UG"],"ST":[964,1,""],"SR":[163820,4,"BR GY"],"SK":[49037,49,"AT CZ HU PL UA"],"SI":[20273,46,"AT HR IT HU"],"SE":[450295,62,"FI NO"],"SZ":[17364,-26,"MZ ZA"],"SC":[452,-5,""],"SY":[185180,35,"IQ IL JO LB TR"],"TD":[1284000,15,"CM CF LY NE NG SD"],"TG":[56785,8,"BJ BF GH"],"TH":[513120,15,"MM KH LA MY"],"TJ":[143100,39,"AF CN KG UZ"],"TM":[488100,40,"AF IR KZ UZ"],"TL":[14874,-9,"ID"],"TO":[747,-20,""],"TT":[5130,11,""],"TN":[163610,34,"DZ LY"],"TR":[783562,39,"AM AZ BG GE GR IR IQ SY"],"TV":[26,-8,""],"TZ":[945087,-6,"BI CD KE MW MZ RW UG ZM"],"UG":[241550,1,"CD KE RW SS TZ"],"UA":[603500,49,"BY HU MD PL RO RU SK"],"UY":[181034,-33,"AR BR"],"US":[9372610,38,"CA MX"],"UZ":[447400,41,"AF KZ KG TJ TM"],"VA":[0,42,"IT"],"VC":[389,13,""],"VE":[916445,8,"BR CO GY"],"VN":[331212,16,"KH CN LA"],"VU":[12189,-16,""],"WS":[2842,-14,""],"YE":[527968,15,"OM SA"],"ZA":[1221037,-29,"BW LS MZ NA SZ ZW"],"ZM":[752612,-15,"AO BW CD MW MZ NA TZ ZW"],"ZW":[390757,-20,"BW MZ ZA ZM"]};
+const by=c=>ALL.find(q=>q.i===c),pick=a=>a[Math.random()*a.length|0],nb=c=>GEO[c]?.[2].split(' ').filter(Boolean)||[];
+function award(n){S.xp+=n;S.xpBy={...S.xpBy,arcade:xpOf('arcade')+n};save()}
+function screen(body){G={tab:'arcade',mode:'type',locked:true};app.innerHTML=`<button id="home">← Arcade</button><div class="card">${body}</div>`;back()}
+function arcade(){
+ G=null;app.innerHTML=`${head()}${tabs()}<p>Arcade level ${lvl(xpOf('arcade'))}, ${xpOf('arcade')} XP</p><div class="grid"><button data-g="hop">🧭 Border hop<br><small>Cross from one country to another</small></button><button data-g="higher">📏 Higher or lower<br><small>Bigger? Further north?</small></button><button data-g="imposter">🕵️ Imposter flag<br><small>Three share a rule, one doesn’t</small></button><button data-g="tour">✈️ World tour<br><small>Fill in your trophy map</small></button></div>`;
+ wireTabs();app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>({hop,higher,imposter,tour})[b.dataset.g]());
+}
+function dists(from){const d={[from]:0},queue=[from];for(const c of queue)for(const n of nb(c))if(!(n in d)){d[n]=d[c]+1;queue.push(n)}return d}
+function hop(){
+ let a,ends=[],d;while(!ends.length){a=pick(codes().filter(c=>nb(c).length));d=dists(a);ends=Object.keys(d).filter(c=>d[c]>=3&&d[c]<=5)}
+ const b=pick(ends),path=[a];
+ const show=msg=>{screen(`<p>Get from <b>${by(a).c}</b> to <b>${by(b).c}</b>. Best: ${d[b]} hops.</p><p>${path.map(c=>flag(c)+' '+esc(by(c).c)).join(' → ')}</p><input id="in" autocomplete="off" aria-label="Next country" placeholder="A neighbour of ${esc(by(path.at(-1)).c)}"><button id="go">Hop</button> <button id="undo">Undo</button><p role="status">${esc(msg)}</p>`);
+  const i=$('in');i.focus();const go=()=>{const v=norm(i.value),c=nb(path.at(-1)).find(c=>[by(c).c,...ALIAS[c]||[]].some(n=>norm(n)===v));if(!c)return show('That doesn’t share a land border.');path.push(c);if(c!==b)return show('');const hops=path.length-1,x=Math.max(20,d[b]*30-(hops-d[b])*10);if(hops===d[b])S.perfectHop=true;award(x);party();screen(`<h2>Arrived in ${hops} hops</h2><p>Best was ${d[b]}. +${x} XP</p><button class="go" id="again">New route</button>`);$('again').onclick=hop};
+  $('go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};$('undo').onclick=()=>{if(path.length>1)path.pop();show('')}};
+ show('');
+}
+const codes=()=>ALL.map(q=>q.i).filter(c=>GEO[c]);
+function choose(title,opts,right,explain,next){
+ screen(`<p>${title}</p><div class="grid">${opts.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div><p id="msg" role="status"></p>`);
+ const all=app.querySelectorAll('[data-o]');all.forEach((b,i)=>b.onclick=()=>{all.forEach(x=>x.disabled=true);all[right].className='ok';if(i!==right){b.className='no';shake()}beep(i===right?[660,880]:[220,160]);next.done(i===right);$('msg').textContent=explain;const n=document.createElement('button');n.className='go';n.textContent='Next';n.onclick=next.go;$('msg').after(n)});
+}
+function higher(run=0){
+ const north=Math.random()<.5,k=north?1:0;let a,b;do{a=pick(codes());b=pick(codes())}while(GEO[a][k]===GEO[b][k]);
+ choose(`${north?'Which is further north (by country centre)?':'Which is bigger by area?'} Run: ${run}`,[a,b].map(c=>flag(c)+' '+esc(by(c).c)),GEO[a][k]>GEO[b][k]?0:1,[a,b].map(c=>`${by(c).c}: ${north?GEO[c][1]+'° latitude':GEO[c][0].toLocaleString()+' km²'}`).join('. '),{done:ok=>{run=ok?run+1:0;if(ok)award(10)},go:()=>higher(run)});
+}
+const RULES=[['a Nordic cross','DK SE NO FI IS'],['a crescent','TR PK DZ TN MY SG AZ LY MR MV'],['three vertical bands','FR IT IE BE RO MX NG CI ML GN PE'],['the Union Jack in the corner','AU NZ TV FJ'],['one large disc','JP BD PW LA']];
+function imposter(){
+ const[rule,list]=pick(RULES),three=shuffle(list.split(' ')).slice(0,3),odd=pick('DE NL RU HU BG AT PL EE LT UA ID TH CO AR GA SL YE BW'.split(' ')),opts=shuffle([...three,odd]);
+ choose('Three of these flags share something. Which is the imposter?',opts.map(c=>`<span class="flag">${flag(c)}</span>`),opts.indexOf(odd),`The other three have ${rule}. The imposter is ${by(odd).c}.`,{done:ok=>ok&&award(15),go:imposter});
+}
+const got=q=>[q.c,'flag:'+q.c,'outline:'+q.c,'map:'+q.c].some(k=>S.stats[k]?.ok||S.stats[k]?.run);
+function tour(){
+ const stops=['Europe','Africa','Asia','Oceania','South America','North America'],left=r=>Math.ceil(pool(r).length/2)-pool(r).filter(got).length,next=stops.findIndex(r=>left(r)>0),r=stops[next];
+ screen(`<h2>World tour</h2>${stops.map((s,i)=>`<div class="split"><span>${next<0||i<next?'✅':i===next?'✈️':'🔒'} ${s}</span><span>${left(s)>0?left(s)+' more to clear':'cleared'}</span></div>`).join('')}<div id="map"></div>${r?`<button class="go" id="fly">Play ${r}</button>`:'<p>Tour complete!</p>'}`);
+ try{new jsVectorMap({selector:'#map',map:'world',showTooltip:false,zoomButtons:true});ALL.filter(got).forEach(q=>{const e=document.querySelector(`#map [data-code="${q.i}"]`);if(e)e.style.fill='#e3a72f'})}catch(e){}
+ if(r)$('fly').onclick=()=>{S.tab='cap';S.region=r;S.weak=false;save();start()};
+}
+// stamps and social
+function stamps(){
+ const d=app.querySelector('.fold button[disabled]')?.parentElement;if(!d)return;S.stamps=S.stamps||{};
+ if(S.perfectHop){const b=document.createElement('button');b.disabled=true;b.className='on';b.textContent='★ Perfect border hop';d.append(b)}
+ d.querySelectorAll('button').forEach((b,i)=>{const n=b.textContent.slice(2),won=b.className==='on';if(won)S.stamps[n]=S.stamps[n]||iso();const s=document.createElement('div');s.className='stamp'+(won?' won':'');s.style.transform=`rotate(${(i*7%11)-5}deg)`;s.style.color=won?['#b3402f','#0b7a75','#7b4bb3','#b37a12'][i%4]:'';s.innerHTML=`<b>${esc(n)}</b><small>${won?S.stamps[n]:'not yet'}</small>`;b.replaceWith(s)});
+}
+function snap(){S.snap=S.snap||{};if(!(iso() in S.snap))S.snap[iso()]=S.xp}
+const weekly=()=>S.xp-Math.min(S.xp,...Object.entries(S.snap||{}).filter(([d])=>d>=iso(6)).map(x=>x[1]));
+async function rival(){
+ if(!sb||!$('daily'))return;try{const{data}=await sb.from('profiles').select('username,daily_score').eq('daily_date',iso()).order('daily_score',{ascending:false}).limit(5),r=data?.find(x=>x.username!==S.name);if(r&&$('daily')){const p=document.createElement('p');p.textContent=`${r.username} scored ${r.daily_score}/10 today. Can you beat it?`;$('daily').parentElement.after(p)}}catch(e){}
+}
+async function social(){
+ if(!sb||!$('list'))return;
+ const d=document.createElement('div');d.innerHTML=`<h2>This week</h2><div class="card" id="week">Loading…</div><h2>Friends</h2><div class="card"><input id="fr" placeholder="Friends’ nicknames, separated by commas" value="${esc((S.friends||[]).join(', '))}"><button id="frs">Show friends only</button><div id="frl"></div></div>`;app.append(d);
+ const row=(x,v)=>`<div class="split"><span>${esc(x.username)}</span><span>${esc(v)} XP</span></div>`;
+ $('frs').onclick=async()=>{S.friends=$('fr').value.split(',').map(s=>s.trim()).filter(Boolean);save();const{data}=await sb.from('profiles').select('username,xp').in('username',[...S.friends,S.name||'']).order('xp',{ascending:false});if($('frl'))$('frl').innerHTML=(data||[]).map(x=>row(x,x.xp)).join('')||'No matches.'};
+ const join=$('join');if(join){const old=join.onclick;join.onclick=async()=>{const n=$('nick').value.trim();const{data}=await sb.from('profiles').select('id').ilike('username',n.replace(/[%_\\]/g,'\\$&')).neq('id',currentUser.id).limit(1);if(data?.length){join.textContent='That nickname is taken, try another';return}old()}}
+ if(currentUser&&S.name)await sb.from('profiles').update({weekly_xp:weekly(),week_date:iso()}).eq('id',currentUser.id);
+ const{data,error}=await sb.from('profiles').select('username,weekly_xp').gte('week_date',iso(6)).order('weekly_xp',{ascending:false}).limit(10);
+ if($('week'))$('week').innerHTML=error?'Run the SQL snippet to switch on the weekly league.':(data.map(x=>row(x,x.weekly_xp)).join('')||'No scores yet this week.');
+}
+const plainBoard=board;board=async()=>{await plainBoard();await social()};
+const challenge=(()=>{const u=new URLSearchParams(location.search),list=(u.get('c')||'').split('.').map(c=>ALL.find(q=>q.i===c)).filter(Boolean).slice(0,10);return list.length?{list,score:+u.get('s')||0}:null})();
+
+// party mode: the host's browser runs the game, Supabase Realtime relays it
+let P=null;
+const myId=(()=>{try{let v=sessionStorage.getItem('party-id');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('party-id',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
+function leave(){if(!P)return;try{sessionStorage.removeItem('party-room')}catch(e){}clearInterval(P.tick);sb.removeChannel(P.ch);P=null;G=null}
+function partyHome(msg=''){
+ leave();const inv=new URLSearchParams(location.search).get('room')||'';
+ const field=(id,label,v,min,max)=>`<label class="split">${label}<input id="${id}" type="number" value="${v}" min="${min}" max="${max}" style="width:90px;margin:4px 0"></label>`;
+ app.innerHTML=`${head()}${tabs()}<div class="card"><h2 style="margin:0">Party</h2><p>Take turns naming things. Miss the timer and you lose a heart.</p><p role="status"><b>${esc(msg)}</b></p>
+ <input id="pname" maxlength="16" placeholder="Your name" aria-label="Your name" value="${esc(S.name||'')}">
+ <p class="mute">Pick your avatar</p><div class="avs">${AVATARS.filter(a=>!SHOP.some(x=>x[0]===a)||has(a)).map(a=>`<button data-av="${a}" class="${(S.avatar||'🦊')===a?'on':''}">${a}</button>`).join('')}</div>
+ <input id="pcode" maxlength="4" placeholder="Room code" aria-label="Room code" value="${esc(inv)}"><button class="go" id="pjoin">Join room</button></div>
+ <div class="card"><h2 style="margin:0">Host a room</h2>${field('hearts','Starting hearts',3,1,10)}${field('max','Most hearts allowed',5,1,15)}${field('need','XP for a new heart (0 = off)',200,0,2000)}${field('secs','Seconds per turn',20,5,120)}<label class="split">Hot potato (timer shrinks)<input id="potato" type="checkbox" style="width:auto"></label><div class="row">${[['Chill',30,5,200],['Classic',20,3,200],['Panic',10,2,0]].map(x=>`<button data-preset="${x.slice(1)}">${x[0]}</button>`).join('')}</div><button class="go" id="phost">Create room</button></div>`;
+ wireTabs();
+ const num=id=>{const e=$(id);return Math.min(+e.max,Math.max(+e.min,Math.round(+e.value||0)))};
+ const name=()=>{const n=$('pname').value.trim()||'Player';return n};
+ app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{S.avatar=b.dataset.av;save();app.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x===b))});
+ app.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const[t,l,n]=b.dataset.preset.split(',');$('secs').value=t;$('hearts').value=l;$('need').value=n});
+ $('phost').onclick=()=>{const hearts=num('hearts'),code=[...Array(4)].map(()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('');
+  enter(code,name(),{phase:'lobby',cfg:{hearts,max:Math.max(hearts,num('max')),need:num('need'),secs:num('secs'),potato:$('potato').checked},players:[],turn:0,cur:0,cat:-1,used:[],msg:'',left:0})};
+ $('pjoin').onclick=()=>{const c=$('pcode').value.trim().toUpperCase();if(c.length===4)enter(c,name())};
+}
+function enter(code,name,state){
+ if(!sb)return partyHome('Party mode can’t reach the server right now.');
+ G={tab:'party',mode:'type',locked:true};
+ if(!state)history.replaceState(null,'','?room='+code);try{if(!state)sessionStorage.setItem('party-room',JSON.stringify([code,name]))}catch(e){}
+ const me=P={code,name,host:!!state,s:state||null,seen:Date.now(),sig:'',sent:0};
+ me.ch=sb.channel('party-'+code,{config:{broadcast:{self:false}}});
+ const send=(event,payload)=>me.ch.send({type:'broadcast',event,payload});me.send=send;
+ me.ch.on('broadcast',{event:'state'},({payload})=>{if(P!==me||me.host)return;me.s=payload;me.seen=Date.now();draw()})
+  .on('broadcast',{event:'join'},({payload})=>{if(P===me&&me.host)addPlayer(payload.id,payload.name,payload.av)})
+  .on('broadcast',{event:'answer'},({payload})=>{if(P===me&&me.host)answer(payload.id,payload.turn,payload.text)})
+  .on('broadcast',{event:'typing'},({payload})=>{if(P===me&&payload.turn===me.s?.turn&&payload.id===me.s.players[me.s.cur]?.id&&$('typing'))$('typing').textContent=String(payload.text).slice(0,60)})
+  .on('broadcast',{event:'react'},({payload})=>{if(P===me)react(payload.emoji)})
+  .subscribe(status=>{if(P!==me||status!=='SUBSCRIBED'||me.ready)return;me.ready=true;if(me.host)addPlayer(myId,name,S.avatar);else send('join',{id:myId,name,av:S.avatar})});
+ me.tick=setInterval(()=>{
+  const s=me.s;
+  if(me.host){if(s.phase==='play'&&s.paused)me.end=Date.now()+s.left*1000;else if(s.phase==='play'){s.left=Math.max(0,Math.ceil((me.end-Date.now())/1000));if(Date.now()>=me.end)miss()}if(Date.now()-me.sent>900)sync_();draw()}
+  else{if(Date.now()-me.seen>(s?12000:8000))return partyHome(s?'Lost contact with the host.':'No room found with that code.');if(me.ready&&!s?.players.some(p=>p.id===myId)&&(!s||s.phase==='lobby'))send('join',{id:myId,name,av:S.avatar})}
+ },500);
+ app.innerHTML='<div class="card">Connecting…</div>';
+}
+function sync_(){if(!P?.host||!P.ready)return;P.sent=Date.now();P.send('state',P.s)}
+function addPlayer(id,name,av){const s=P.s;if(s.phase!=='lobby'||s.players.length>=12||s.players.some(p=>p.id===id))return;s.players.push({av:AVATARS.includes(av)?av:AVATARS[0],id:String(id),name:String(name).slice(0,16),hearts:s.cfg.hearts,xp:0,bank:0});sync_();draw()}
+function newCat(){const s=P.s;let c;do{c=Math.random()*PROMPTS.length|0}while(c===s.cat);s.cat=c;s.q=PROMPTS[c][0];s.used=[]}
+function turnSecs(){const s=P.s;return s.cfg.potato?Math.max(5,s.cfg.secs-1.5*(s.streak||0)):s.cfg.secs}
+function nextTurn(){const s=P.s,n=s.players.length;do{s.cur=(s.cur+1)%n}while(s.players[s.cur].hearts<=0);s.turn++;P.end=Date.now()+turnSecs()*1000;s.left=Math.ceil(turnSecs());sync_();draw()}
+function begin(){const s=P.s;s.phase='play';s.players.forEach(p=>{p.hearts=s.cfg.hearts;p.xp=p.bank=0});s.game=Date.now();s.cur=-1;s.msg='';newCat();nextTurn()}
+function miss(){const s=P.s,p=s.players[s.cur];p.hearts--;s.streak=0;s.msg=`${p.name} ran out of time and lost a heart. New category!`;const alive=s.players.filter(x=>x.hearts>0);if(alive.length<2){s.phase='over';s.winner=alive[0]?.name||'';sync_();return draw()}newCat();nextTurn()}
+function answer(id,turn,text){
+ const s=P.s,p=s.players[s.cur];if(s.phase!=='play'||s.paused||turn!==s.turn||p.id!==id||Date.now()>=P.end)return;
+ const[,fit,cap]=PROMPTS[s.cat],v=norm(String(text).slice(0,60)),hit=v&&ALL.filter(fit).find(q=>(cap?q.a:[q.c,...ALIAS[q.i]||[]]).some(a=>norm(a)===v));
+ const word=hit&&(cap?hit.a[0]:hit.c);
+ if(!hit||s.used.includes(word)){s.msg=hit?`${word} has already been used.`:`“${String(text).slice(0,60)}” doesn’t count. Try again!`;sync_();return draw()}
+ const gain=pts(hit.i);s.used.push(word);s.streak=(s.streak||0)+1;p.xp+=gain;p.bank+=gain;s.msg=`${p.name}: ${word}, +${gain} XP.`;
+ while(s.cfg.need&&p.bank>=s.cfg.need){p.bank-=s.cfg.need;if(p.hearts<s.cfg.max){p.hearts++;s.msg+=' Extra heart!'}}
+ if(!ALL.filter(fit).some(q=>!s.used.includes(cap?q.a[0]:q.c))){s.msg+=' Category used up!';newCat()}
+ nextTurn();
+}
+function draw(){
+ const s=P?.s;if(!s)return;
+ const cur=s.players[s.cur],mine=s.phase==='play'&&cur?.id===myId,sig=[s.phase,s.turn,s.players.map(p=>p.id+p.hearts).join(),s.paused].join('|');
+ const total=s.players.reduce((n,p)=>n+p.hearts,0);if(total<P.total){shake();beep([150,90])}P.total=total;
+ if(s.phase==='play'&&mine&&s.left<=5&&s.left!==P.ticked){P.ticked=s.left;beep([900])}
+ if(sig!==P.sig){P.sig=sig;
+  const ranked=s.phase==='over'?[...s.players].sort((x,y)=>y.hearts-x.hearts||y.xp-x.xp):s.players;
+  const list=ranked.map((p,i)=>`<div class="seat ${s.phase==='play'&&i===s.cur?'turn':''} ${p.hearts>0?'':'out'}"><div class="av">${AVATARS.includes(p.av)?p.av:'🌍'}</div><b>${s.phase==='over'?i+1+'. ':''}${esc(p.name)}${p.id===myId?' (you)':''}</b><div>${p.hearts>0?'❤️'.repeat(p.hearts):'💀 out'}</div><small class="mute">${+p.xp} XP</small></div>`).join('');
+  const body=s.phase==='lobby'?`<p class="mute">Room code</p><div class="big" style="font-size:3.5rem;letter-spacing:.15em">${esc(P.code)}</div><button id="copy">Copy invite link</button><p class="mute">${+s.cfg.hearts} hearts, ${+s.cfg.secs}s per turn, ${s.cfg.need?`new heart every ${+s.cfg.need} XP`:'no extra hearts'}</p>${P.host?`<button class="go" id="begin" ${s.players.length<2?'disabled':''}>Start game</button>`:'<p>Waiting for the host to start…</p>'}`
+   :s.phase==='over'?`<div class="big">👑 ${esc(s.winner)} wins!</div>${P.host?'<button class="go" id="begin">Play again</button>':''}`
+   :`<p class="mute">${mine?'<b>Your turn!</b>':esc(cur.name)+'’s turn'} <b id="clock" style="float:right"></b></p><div id="time"><i></i></div><div class="big">${esc(s.q)}</div>${mine?'<input id="in" autocomplete="off" aria-label="Your answer" placeholder="Everyone can see you type"><button class="go" id="ok">Answer</button>':'<div id="typing" aria-label="What they are typing"></div>'}<p class="mute">Already said</p><div class="used">${s.used.map(w=>`<span>${esc(w)}</span>`).join('')||'<span>nothing yet</span>'}</div>`;
+  app.innerHTML=`<button id="quit">← Leave</button><div class="card">${body}<p id="msg" role="status"></p></div><div class="seats">${list||'Joining…'}</div><div class="row" style="justify-content:center;margin-top:14px">${['👏','😂','😱','🔥'].map(e=>`<button data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div>`;
+  app.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{if(Date.now()-(P.reacted||0)<800)return;P.reacted=Date.now();react(b.dataset.react);P.send('react',{emoji:b.dataset.react})});
+  hostBar();if(mine)beep([520,780]);
+  $('quit').onclick=()=>{history.replaceState(null,'',location.pathname);partyHome()};
+  if($('copy'))$('copy').onclick=e=>{navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${P.code}`);e.target.textContent='Copied'};
+  if($('begin'))$('begin').onclick=begin;
+  if($('in')){const i=$('in'),go=()=>{const text=i.value.trim();if(!text)return;i.value='';P.host?answer(myId,P.s.turn,text):P.send('answer',{id:myId,turn:P.s.turn,text})};i.oninput=()=>{clearTimeout(P.typer);const me=P;me.typer=setTimeout(()=>{if(P===me)me.send('typing',{id:myId,turn:me.s.turn,text:i.value})},120)};i.focus();$('ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  if(s.phase==='over'&&P.paid!==s.game){P.paid=s.game;const x=Math.round((s.players.find(p=>p.id===myId)?.xp||0)/5);S.xp+=x;S.xpBy={...S.xpBy,party:xpOf('party')+x};save();party()}
+ }
+ if($('clock')){$('clock').textContent=+s.left+'s';$('time').firstChild.style.width=100*s.left/s.cfg.secs+'%'}
+ $('msg').textContent=s.msg;
+}
+function home(){
+ G=null;
+ if(S.tab==='arcade')return arcade();
+ if(S.tab==='party')return partyHome();
+ if(S.tab==='deep')return deepHome();
+ const l=level(),p=pool(S.region),due=p.filter(isDue),weak=p.filter(q=>st(q).d>0),done=ALL.filter(mastered).length;
+ const chip=(k,v,label)=>`<button class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}" data-k="${k}" data-v='${JSON.stringify(v)}'>${label}</button>`;
+ const badges=[['First steps',S.xp>0],['10 in a row',S.best>=10],['25 in a row',S.best>=25],['Week streak',S.days>=7],['50 mastered',done>=50],...Object.keys(RAW).map(r=>[r+' conquered',pool(r).every(mastered)]),['Whole world',done===ALL.length]];
+ const nothing=S.weak==='due'?!due.length:S.weak&&!weak.length,dd=S.daily?.date===iso();
+ app.innerHTML=`${head()}${tabs()}
+ <div class="card"><div class="split"><span class="big">Level ${l}</span><span class="mute">${S.xp} XP</span></div>
+ <p>${TABS[S.tab||'cap']}: level ${lvl(xpOf(S.tab||'cap'))}, ${xpOf(S.tab||'cap')} XP</p>
+ <div class="bar"><i style="width:${(S.xp-floor(l))/(floor(l+1)-floor(l))*100}%"></i></div>
+ <p class="mute">${S.last===day(0)||S.last===day(1)?S.days:0} day streak, best run ${S.best}, ${done} of ${ALL.length} mastered${saved?'':'. This browser is blocking saving.'}</p></div>
+ <div class="row" style="margin-top:12px"><button id="daily">${dd?`Daily done: ${S.daily.marks.filter(Boolean).length}/10, copy score`:'Daily challenge'}</button><button id="statsb">Stats</button><button id="boardb">Leaderboard</button><button id="mute">${S.mute?'Sound off':'Sound on'}</button></div><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea><p class="mute">${sync}</p><h2>Where to?</h2><p class="mute">A capital is mastered after 3 correct answers in a row.</p>
+ <div class="grid">${['World',...Object.keys(RAW)].map(r=>{const a=pool(r),m=a.filter(mastered).length;return `<button class="${S.region===r?'on':''}" aria-pressed="${S.region===r}" data-k="region" data-v='"${r}"'><span class="split"><span>${r}</span><span>${m}/${a.length}</span></span><span class="bar" style="display:block"><i style="width:${m/a.length*100}%"></i></span></button>`}).join('')}</div>
+ <h2>How?</h2><div class="row">${chip('mode','choice','Multiple choice')}${chip('mode','type','Type it (double XP)')}${chip('mode','blitz','60s blitz')}${chip('mode','survival','Survival, 3 lives')}${chip('mode','mapname','Map: name the capital')}${chip('mode','mapclick','Map: find the country')}</div>
+ <div class="row" style="margin-top:8px">${chip('reverse',false,'Country → capital')}${chip('reverse',true,'Capital → country')}${chip('flag',false,'Show names')}${chip('flag',true,'Show flags')}</div>
+ <div class="row" style="margin-top:8px">${chip('len',10,'10 questions')}${chip('len',25,'25')}${chip('len',999,'All')}</div>
+ <div class="row" style="margin-top:8px">${chip('weak',false,'Everything')}${chip('weak',true,`My weak spots (${weak.length})`)}${chip('weak','due',`Review due (${due.length})`)}</div>
+ <button class="go" id="start" ${nothing?'disabled':''}>${nothing?'Nothing to practise here right now':'Start quiz'}</button>
+ ${weak.length?`<h2>Trickiest in ${S.region}</h2><div class="card">${weak.sort((a,b)=>st(b).d-st(a).d).slice(0,8).map(q=>`<div class="split"><span>${q.c}</span><span class="mute">${q.a[0]}</span></div>`).join('')}</div>`:''}
+ <h2>Badges</h2><div class="row">${badges.map(([n,y])=>`<button disabled class="${y?'on':''}" style="${y?'':'opacity:.45'}">${y?'★':'☆'} ${n}</button>`).join('')}</div>
+ <p><button id="reset">Reset progress</button></p>`;
+ tidy();stamps();rival();wireTabs();
+ if(challenge&&!challenge.used){const b=document.createElement('button');b.className='go';b.textContent=`Take the challenge: beat ${challenge.score}/${challenge.list.length}`;b.onclick=()=>{challenge.used=true;const l=[...challenge.list];l.once=true;start(l)};app.querySelector('.card').before(b)}
+ const t=S.tab||'cap';
+ if(t!=='cap')app.querySelectorAll(`[data-k=reverse],[data-k=flag],[data-v='"mapname"'],[data-v='"mapclick"']${t==='map'?',[data-k=mode]':''}`).forEach(b=>b.remove());
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=JSON.parse(b.dataset.v);save();home()});
+ $('start').onclick=()=>start();$('statsb').onclick=statsPage;$('boardb').onclick=board;$('daily').onclick=()=>dd?share():start(true);$('mute').onclick=()=>{S.mute=!S.mute;save();home()};
+ let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}S=fresh();save();home()};
+}
+function start(daily){
+ const d=daily===true,only=Array.isArray(daily),tab=d||only?'cap':S.tab||'cap',mode=d||only?'choice':tab==='map'?'mapclick':tab!=='cap'&&isMap(S.mode)?'choice':S.mode;
+ let p=pool(d?'World':S.region);
+ if(isMap(mode)||tab==='outline')p=p.filter(onMap);
+ if(!d&&S.weak)p=p.filter(q=>S.weak==='due'?isDue(q):st(q).d>0);
+ if(!p.length)return home();
+ let order=p.map(q=>[Math.random()**(1/(1+st(q).d*(S.weak?2:1))),q]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ if(mode==='survival')order=[...shuffle(p.filter(q=>EASY.includes(q.i))),...shuffle(p.filter(q=>!EASY.includes(q.i))).sort((a,b)=>st(a).d-st(b).d)];
+ if(d)order=shuffle([...ALL],rng(iso()));if(only)order=daily.once?[...daily]:[...daily,...daily];
+ G={tab,mode,daily:d,date:iso(),rev:tab!=='cap'||!d&&!isMap(mode)&&S.reverse,flag:tab==='cap'&&!d&&!isMap(mode)&&S.flag,marks:[],lives:3,queue:['blitz','survival'].includes(mode)?order:order.slice(0,d?10:only?16:S.len),n:0,right:0,run:0,xp:0,missed:new Set(),end:Date.now()+60000};
+ if(mode==='blitz'){const g=G;g.timer=setInterval(()=>{if(G!==g)return clearInterval(g.timer);const s=Math.ceil((g.end-Date.now())/1000);if($('clock'))$('clock').textContent=s+'s';if(s<=0){clearInterval(g.timer);finish()}},200)}
+ next();
+}
+function next(){
+ if(!G.queue.length){if(!['blitz','survival'].includes(G.mode))return finish();G.queue=shuffle(pool(S.region))}
+ const q=G.q=G.queue.shift();G.locked=false;
+ const show=x=>G.rev?x.c:x.a[0],answer=show(q);
+ app.innerHTML=`<div class="split"><button id="quit">Quit</button><span class="mute">${G.mode==='survival'?'❤'.repeat(G.lives):G.mode==='blitz'?`<b id="clock">${Math.ceil((G.end-Date.now())/1000)}s</b>`:`${G.queue.length+1} left`}, run ${G.run}, +${G.xp} XP</span></div>
+ <div class="card"><p class="mute">${G.mode==='mapclick'?'Tap the country with this capital':G.mode==='mapname'?'What is the capital of the highlighted country?':G.rev?'Which country has this capital?':'What is the capital of'}</p>${G.mode==='mapname'?'':G.rev||G.mode==='mapclick'?`<div class="big">${q.a[0]}</div>`:G.flag?`<div class="flag" role="img" aria-label="Flag">${flag(q.i)}</div>`:`<div class="big">${q.c}</div>`}${isMap(G.mode)?'<div id="map"></div>':''}
+ ${G.mode==='mapclick'?'':G.mode==='type'?`<input id="in" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your answer" placeholder="Type your answer"><div class="row"><button id="check">Check</button><button id="skip">I don’t know</button></div>`:'<div class="grid" id="opts"></div>'}
+ <p id="msg" role="status"></p></div>`;
+ $('quit').onclick=home;
+ {const big=app.querySelector('.card .big'),hint=app.querySelector('.card p');
+ if(G.tab==='flag'){hint.textContent='Whose flag is this?';big.className='flag';big.textContent=flag(q.i)}
+ if(G.tab==='outline'){hint.textContent='Which country has this outline?';big.innerHTML=`<svg class="shape" role="img" aria-label="Country outline"><path d="${jsVectorMap.maps.world.paths[q.i].path}"/></svg>`;const v=big.firstChild,b=v.firstChild.getBBox();v.setAttribute('viewBox',`${b.x} ${b.y} ${b.width} ${b.height}`)}
+ if(G.tab==='map'){hint.textContent='Tap this country';big.textContent=q.c}}
+ try{G.map?.destroy()}catch(e){}
+ if(isMap(G.mode)){try{const g=G,dark=getComputedStyle(document.documentElement).colorScheme==='dark';G.map=new jsVectorMap({selector:'#map',map:'world',showTooltip:false,zoomButtons:true,selectedRegions:G.mode==='mapname'?[q.i]:[],regionStyle:{initial:{fill:dark?'#4a6b7a':'#a9bfc7',stroke:dark?'#122c3a':'#fff',strokeWidth:.4},selected:{fill:'#e3a72f'}},onRegionClick:(e,c)=>{const x=ALL.find(y=>y.i===c);if(x&&G===g&&g.mode==='mapclick')mark(x===q,null,x)}});G.map.setFocus({regions:pool(q.r).filter(onMap).map(x=>x.i)})}catch(e){$('map').textContent='The map couldn’t load. Quit and pick another mode.'}}
+ if(G.mode==='mapclick')return;
+ if(G.mode==='type'){const i=$('in');i.focus();const hb=document.createElement('button');hb.textContent='Hint';hb.onclick=()=>{$('msg').textContent=vowelless(G.rev?q.c:q.a[0])};$('skip').after(hb);const go=()=>i.value.trim()&&(G.typed=i.value)&&mark(match(i.value,q),null,ALL.find(x=>x!==q&&match(i.value,x)));$('check').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};$('skip').onclick=()=>mark(false)}
+ else{const near=shuffle(ALL.filter(x=>x.r===q.r&&show(x)!==answer)).slice(0,3);
+  shuffle([q,...near]).forEach((x,n)=>{const b=document.createElement('button');b.textContent=`${n+1}. ${show(x)}`;b.dataset.ok=x===q?1:'';b.onclick=()=>mark(x===q,b,x);$('opts').append(b)})}
+}
+const norm=s=>s.normalize('NFD').toLowerCase().replace(/^the /,'').replace(/\bsaint\b/g,'st').replace(/[^a-z]/g,'');
+function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]!==b[j-1]));r=n}return r[b.length]}
+const match=(v,q)=>(G.rev?[q.c,...ALIAS[q.i]||[]]:q.a).some(a=>dist(norm(v),norm(a))<=(norm(a).length>5?1:0));
+function mark(ok,btn,picked){
+ if(G.locked)return;G.locked=true;
+ const q=G.q,s={...st(q)};s.seen++;G.n++;G.marks.push(ok);(G.asked=G.asked||[]).push([q.i,ok]);
+ s.n=(s.n||0)+1;s.ok=(s.ok||0)+(ok?1:0);
+ if(!ok){s.box=0;s.due=Date.now()}else if((s.due||0)<=Date.now()){s.box=Math.min(6,(s.box||0)+1);s.due=Date.now()+[1,3,7,14,30,90][s.box-1]*864e5}
+ S.log=S.log||{};const t=S.log[iso()]||={n:0,ok:0};t.n++;if(ok)t.ok++;
+ if(!ok&&picked){S.mix=S.mix||{};const k=q.c+' / '+picked.c;S.mix[k]=(S.mix[k]||0)+1}
+ if(!ok&&G.mode==='survival')G.lives--;
+ if(ok){G.right++;G.run++;s.run++;s.d=Math.max(0,s.d-1);const x=(G.mode==='type'?20:10)+Math.min(G.run,10);G.xp+=x;const l=level();S.xp+=x;if(G.tab!=='cap')S.xpBy={...S.xpBy,[G.tab]:xpOf(G.tab)+x};S.best=Math.max(S.best,G.run);G.up=level()>l}
+ else{G.run=0;s.run=0;s.d=Math.min(10,s.d+2);G.up=false;if(!G.missed.has(q)&&!G.daily&&!['blitz','survival'].includes(G.mode))G.queue.splice(3,0,q);G.missed.add(q)}
+ S.stats[key(q)]=s;
+ if(S.last!==day(0)){S.days=S.last===day(1)?S.days+1:1;S.last=day(0)}
+ save();beep(ok?[660,880]:[220,160]);if(G.up||ok&&G.run%10===0)party();
+ try{G.map?.setSelectedRegions([q.i])}catch(e){}
+ app.querySelectorAll('#opts button').forEach(b=>{if(b.dataset.ok)b.className='ok';b.disabled=true});
+ if(btn&&!ok)btn.className='no';
+ $('msg').textContent=(ok?'Correct':'Not quite')+`: ${q.a.join(' or ')}, ${q.c}.`+(G.up?` Level ${level()} reached!`:'')+(FACTS[q.i]?' '+FACTS[q.i]:'')+(ok&&G.mode==='type'&&!(G.rev?[q.c,...ALIAS[q.i]||[]]:q.a).some(a=>norm(a)===norm(G.typed||''))?` Close! Exact spelling: ${G.rev?q.c:q.a[0]}.`:'');
+ const g2=G,b=document.createElement('button');b.className='go';b.textContent='Next';b.onclick=()=>g2.mode==='survival'&&!g2.lives?finish():next();$('msg').after(b);
+ if(G.mode==='blitz'){const g=G;b.remove();setTimeout(()=>G===g&&Date.now()<g.end&&next(),ok?500:1200)}else b.focus();
+}
+function finish(){
+ const g=G;G=null;if(g.daily){S.daily={date:g.date,marks:g.marks};save()}
+ app.innerHTML=`<h1>${g.n&&g.right===g.n?'Flawless':'Round complete'}</h1><div class="card"><div class="big">${g.right} of ${g.n} correct</div><p>+${g.xp} XP</p>
+ ${g.missed.size?`<p class="mute">Added to your weak spots:</p>${[...g.missed].map(q=>`<div class="split"><span>${q.c}</span><b>${q.a[0]}</b></div>`).join('')}`:''}</div>
+ ${g.daily?'<button class="go" id="again">Copy my score</button><textarea id="shared" hidden readonly style="width:100%" aria-label="Your score"></textarea>':'<button class="go" id="again">Play again</button>'}<p><button id="home">Back to the atlas</button></p>`;
+ $('again').onclick=()=>g.daily?share():start();
+ if(g.tab==='cap'&&!g.daily&&g.asked){const first=[...new Map([...g.asked].reverse())].reverse().slice(0,10),b=document.createElement('button');b.textContent='Challenge a friend to this round';b.onclick=()=>{navigator.clipboard?.writeText(`${location.origin}${location.pathname}?c=${first.map(x=>x[0]).join('.')}&s=${first.filter(x=>x[1]).length}`);b.textContent='Link copied'};$('again').after(b)}$('home').onclick=home;
+}
+addEventListener('keydown',e=>{if(G&&!G.locked&&G.mode!=='type'){const b=app.querySelectorAll('#opts button')[e.key-1];if(b)b.click()}});
+if(new URLSearchParams(location.search).get('room'))S.tab='party';
+snap();if(challenge)S.tab='cap';theme();home();connect();
+try{const r=JSON.parse(sessionStorage.getItem('party-room'));if(r&&sb){S.tab='party';enter(...r)}}catch(e){}
+</script></body></html>
